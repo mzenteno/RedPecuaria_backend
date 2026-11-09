@@ -50,6 +50,66 @@ export class KardexEntryEntity {
   @Column({ type: 'numeric', precision: 14, scale: 2, default: 0 })
   total: number;
 
+  @Column({
+    name: 'price_per_kilo',
+    type: 'numeric',
+    precision: 12,
+    scale: 2,
+    default: 0,
+  })
+  pricePerKilo: number;
+
+  @Column({
+    name: 'shrinkage_kilos',
+    type: 'numeric',
+    precision: 12,
+    scale: 2,
+    default: 0,
+  })
+  shrinkageKilos: number;
+
+  @Column({
+    name: 'initial_weight_per_head',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    default: 0,
+  })
+  initialWeightPerHead: number;
+
+  @Column({
+    name: 'distribution_commission',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  distributionCommission: number;
+
+  @Column({
+    name: 'feed_cost',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  feedCost: number;
+
+  @Column({ type: 'numeric', precision: 14, scale: 2, default: 0 })
+  commission: number;
+
+  @Column({ type: 'numeric', precision: 14, scale: 2, default: 0 })
+  transport: number;
+
+  @Column({
+    name: 'other_expenses',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  otherExpenses: number;
+
   @Column({ name: 'is_deleted', type: 'boolean', default: false })
   isDeleted: boolean;
 

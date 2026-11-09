@@ -1,6 +1,7 @@
 import { Investment } from '@domain/investment/entities/investment';
 import { InvestmentResponseDto } from './dto/investment.response.dto';
 import { InvestmentListItemResponseDto } from './dto/investment-list-item.response.dto';
+import type { InvestmentWithInvestors } from '@application/investment/use-cases/list-investments-by-property-paginated.use-case';
 
 export class InvestmentMapper {
   static toResponse(
@@ -17,6 +18,7 @@ export class InvestmentMapper {
       investmentTypeName,
       gestion: investment.gestion,
       description: investment.description,
+      investorSharePercent: investment.investorSharePercent,
       balanceQuantity: investment.balanceQuantity,
       balanceKilos: investment.balanceKilos,
       total: investment.total,
@@ -26,12 +28,13 @@ export class InvestmentMapper {
     };
   }
 
-  static toListResponse(
-    investment: Investment,
-    investorIds: string[],
-    propertyName: string,
-    investmentTypeName: string,
-  ): InvestmentListItemResponseDto {
+  static toListResponse({
+    investment,
+    investorIds,
+    finishedInvestorIds,
+    propertyName,
+    investmentTypeName,
+  }: InvestmentWithInvestors): InvestmentListItemResponseDto {
     return {
       id: investment.id,
       propertyId: investment.propertyId,
@@ -43,6 +46,7 @@ export class InvestmentMapper {
       isFinished: investment.isFinished,
       createdAt: investment.createdAt,
       investorIds,
+      finishedInvestorIds,
     };
   }
 }

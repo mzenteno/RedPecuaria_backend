@@ -127,6 +127,14 @@ export class CreateKardexEntryUseCase {
           exitQuantity: input.exitQuantity,
           exitKilos: input.exitKilos,
           total: input.total,
+          pricePerKilo: input.pricePerKilo,
+          shrinkageKilos: input.shrinkageKilos,
+          initialWeightPerHead: input.initialWeightPerHead,
+          distributionCommission: input.distributionCommission,
+          feedCost: input.feedCost,
+          commission: input.commission,
+          transport: input.transport,
+          otherExpenses: input.otherExpenses,
         },
       });
       const saved = await this.kardexEntryRepository.save(entry, ctx);

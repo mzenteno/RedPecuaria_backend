@@ -249,6 +249,14 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       exitQuantity: row.exitQuantity,
       exitKilos: Number(row.exitKilos),
       total: Number(row.total),
+      pricePerKilo: Number(row.pricePerKilo),
+      shrinkageKilos: Number(row.shrinkageKilos),
+      initialWeightPerHead: Number(row.initialWeightPerHead),
+      distributionCommission: Number(row.distributionCommission),
+      feedCost: Number(row.feedCost),
+      commission: Number(row.commission),
+      transport: Number(row.transport),
+      otherExpenses: Number(row.otherExpenses),
       isDeleted: row.isDeleted,
       createdAt: row.createdAt,
     });
@@ -271,6 +279,14 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
     row.exitQuantity = snapshot.exitQuantity;
     row.exitKilos = snapshot.exitKilos;
     row.total = snapshot.total;
+    row.pricePerKilo = snapshot.pricePerKilo;
+    row.shrinkageKilos = snapshot.shrinkageKilos;
+    row.initialWeightPerHead = snapshot.initialWeightPerHead;
+    row.distributionCommission = snapshot.distributionCommission;
+    row.feedCost = snapshot.feedCost;
+    row.commission = snapshot.commission;
+    row.transport = snapshot.transport;
+    row.otherExpenses = snapshot.otherExpenses;
     row.isDeleted = snapshot.isDeleted;
     row.createdAt = snapshot.createdAt;
     return row;

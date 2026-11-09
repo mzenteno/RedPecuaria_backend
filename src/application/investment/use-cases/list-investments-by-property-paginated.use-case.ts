@@ -17,17 +17,23 @@ import {
 } from '@domain/common/paginated-result';
 import { Investment } from '@domain/investment/entities/investment';
 import { resolveInvestmentTypeNames } from '../resolve-investment-type-names';
+import { resolveInvestors } from '../resolve-investors';
 
 export interface ListInvestmentsByPropertyPaginatedInput extends PaginationParams {
   propertyId: string;
   companyId: string;
   gestion?: number;
   investorUserId?: string;
+  /** Combo \"Estado\", ver `InvestmentListFilters.isFinished`. */
+  isFinished?: boolean;
 }
 
 export interface InvestmentWithInvestors {
   investment: Investment;
   investorIds: string[];
+  /** Subconjunto de `investorIds` con su parte terminada, ver
+   * `resolveInvestors`. */
+  finishedInvestorIds: string[];
   /** Resuelto acá (no con un segundo fetch aparte cruzado a mano del lado
    * del cliente — bug real, ver el change de este cambio) — mismo criterio
    * que `userTypeName`/`movementTypeName`. Esta lista está acotada a UNA
@@ -78,9 +84,7 @@ export class ListInvestmentsByPropertyPaginatedUseCase {
     const items = await Promise.all(
       result.items.map(async (investment) => ({
         investment,
-        investorIds: await this.investmentRepository.findInvestorIds(
-          investment.id,
-        ),
+        ...(await resolveInvestors(this.investmentRepository, investment.id)),
         propertyName,
         investmentTypeName:
           investmentTypeNames.get(investment.investmentTypeId) ?? '—',

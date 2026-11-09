@@ -49,4 +49,43 @@ export class UpdateKardexEntryRequestDto {
   @IsNumber()
   @Min(0)
   total: number;
+
+  /** Bs. por kilo (Ingreso/Venta; 0 en Baja). Informativo en modo "dinero". */
+  @IsNumber()
+  @Min(0)
+  pricePerKilo: number;
+
+  /** Desbaste en kg (Ingreso/Venta en modo "kilo"; 0 en el resto) — ver
+   * `KardexEntryFields.shrinkageKilos`. */
+  @IsNumber()
+  @Min(0)
+  shrinkageKilos: number;
+
+  /** Distribución de la liquidación de venta (solo Venta en modo "kilo"; 0
+   * en el resto) — ver `KardexEntryFields.initialWeightPerHead`. No entran
+   * en `total`. */
+  @IsNumber()
+  @Min(0)
+  initialWeightPerHead: number;
+
+  @IsNumber()
+  @Min(0)
+  distributionCommission: number;
+
+  @IsNumber()
+  @Min(0)
+  feedCost: number;
+
+  /** Gastos de Ingreso/Venta — ya vienen sumados en `total` (0 en Baja). */
+  @IsNumber()
+  @Min(0)
+  commission: number;
+
+  @IsNumber()
+  @Min(0)
+  transport: number;
+
+  @IsNumber()
+  @Min(0)
+  otherExpenses: number;
 }

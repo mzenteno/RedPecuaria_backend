@@ -61,8 +61,13 @@ export class InvestmentRepositoryAdapter implements InvestmentRepository {
         search: `%${params.search}%`,
       });
     }
+    if (params.investorIsFinished !== undefined) {
+      query.andWhere('ii.is_finished = :investorIsFinished', {
+        investorIsFinished: params.investorIsFinished,
+      });
+    }
     if (params.isFinished !== undefined) {
-      query.andWhere('ii.is_finished = :isFinished', {
+      query.andWhere('investment.is_finished = :isFinished', {
         isFinished: params.isFinished,
       });
     }
@@ -120,6 +125,11 @@ export class InvestmentRepositoryAdapter implements InvestmentRepository {
         search: `%${params.search}%`,
       });
     }
+    if (params.isFinished !== undefined) {
+      query.andWhere('investment.is_finished = :isFinished', {
+        isFinished: params.isFinished,
+      });
+    }
 
     const [rows, total] = await query
       .orderBy('investment.created_at', 'DESC')
@@ -168,6 +178,11 @@ export class InvestmentRepositoryAdapter implements InvestmentRepository {
     if (params.search) {
       query.andWhere('investment.description ILIKE :search', {
         search: `%${params.search}%`,
+      });
+    }
+    if (params.isFinished !== undefined) {
+      query.andWhere('investment.is_finished = :isFinished', {
+        isFinished: params.isFinished,
       });
     }
 
@@ -327,6 +342,10 @@ export class InvestmentRepositoryAdapter implements InvestmentRepository {
       investmentTypeId: row.investmentTypeId,
       gestion: row.gestion,
       description: row.description,
+      investorSharePercent:
+        row.investorSharePercent === null
+          ? null
+          : Number(row.investorSharePercent),
       // `numeric` vuelve como string con el driver `pg` — convertir a mano
       // (mismo gotcha que en `KardexEntry`/`Property`).
       balanceQuantity: row.balanceQuantity,
@@ -348,6 +367,7 @@ export class InvestmentRepositoryAdapter implements InvestmentRepository {
     row.investmentTypeId = snapshot.investmentTypeId;
     row.gestion = snapshot.gestion;
     row.description = snapshot.description;
+    row.investorSharePercent = snapshot.investorSharePercent;
     row.balanceQuantity = snapshot.balanceQuantity;
     row.balanceKilos = snapshot.balanceKilos;
     row.total = snapshot.total;

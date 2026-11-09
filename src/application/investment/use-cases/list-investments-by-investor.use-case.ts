@@ -17,6 +17,7 @@ import {
 } from '@domain/common/paginated-result';
 import type { InvestmentWithInvestors } from './list-investments-by-property-paginated.use-case';
 import { resolveInvestmentTypeNames } from '../resolve-investment-type-names';
+import { resolveInvestors } from '../resolve-investors';
 
 export interface ListInvestmentsByInvestorInput extends PaginationParams {
   /** En `mine` sale siempre de la sesión (`@CurrentUser('sub')`), nunca de
@@ -28,7 +29,10 @@ export interface ListInvestmentsByInvestorInput extends PaginationParams {
   /** Solo lo manda `by-investor` — `mine` nunca lo usa. */
   propertyId?: string;
   /** Solo lo manda `mine` (pestañas "Activas"/"Terminadas"), ver
-   * `FindInvestmentsByInvestorParams.isFinished`. */
+   * `FindInvestmentsByInvestorParams.investorIsFinished`. */
+  investorIsFinished?: boolean;
+  /** Solo lo manda `by-investor` (combo "Estado" de Inversiones), ver
+   * `InvestmentListFilters.isFinished`. */
   isFinished?: boolean;
   /** Solo lo manda `mine`, ver `FindInvestmentsByInvestorParams.orderByGestion`. */
   orderByGestion?: boolean;
@@ -66,13 +70,13 @@ export class ListInvestmentsByInvestorUseCase {
     );
     const items = await Promise.all(
       result.items.map(async (investment) => {
-        const [investorIds, property] = await Promise.all([
-          this.investmentRepository.findInvestorIds(investment.id),
+        const [investors, property] = await Promise.all([
+          resolveInvestors(this.investmentRepository, investment.id),
           this.propertyRepository.findById(investment.propertyId),
         ]);
         return {
           investment,
-          investorIds,
+          ...investors,
           propertyName: property?.name ?? '—',
           investmentTypeName:
             investmentTypeNames.get(investment.investmentTypeId) ?? '—',

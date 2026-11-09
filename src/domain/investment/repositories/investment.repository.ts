@@ -19,6 +19,8 @@ export interface FindInvestmentsByInvestorParams extends PaginationParams {
    * inversión, ver `InvestmentInvestor.isFinished`) — solo lo usa
    * `GET /investments/mine` (pestañas "Activas"/"Terminadas" de Kardex).
    * Sin él, trae ambos estados. */
+  investorIsFinished?: boolean;
+  /** Ver `InvestmentListFilters.isFinished`. */
   isFinished?: boolean;
   /** `true` → `gestion ASC, created_at DESC` (orden de "Mis inversiones" en
    * Kardex). Sin él, solo `created_at DESC` (búsqueda por inversionista de
@@ -31,6 +33,8 @@ export interface FindInvestmentsByGestionParams extends PaginationParams {
   companyId: string;
   propertyId?: string;
   investorUserId?: string;
+  /** Ver `InvestmentListFilters.isFinished`. */
+  isFinished?: boolean;
 }
 
 export interface FindInvestmentsByPropertyParams extends PaginationParams {
@@ -38,7 +42,18 @@ export interface FindInvestmentsByPropertyParams extends PaginationParams {
   companyId: string;
   gestion?: number;
   investorUserId?: string;
+  /** Ver `InvestmentListFilters.isFinished`. */
+  isFinished?: boolean;
 }
+
+/** Documentación compartida de los filtros de la pantalla de Inversiones.
+ * `isFinished`: estado de la INVERSIÓN (`Investment.isFinished`, derivado:
+ * terminada = todos sus inversionistas terminados) — combo "Estado". Sin
+ * él, trae ambos estados. */
+export type InvestmentListFilters = Pick<
+  FindInvestmentsByGestionParams,
+  'isFinished'
+>;
 
 export interface InvestmentRepository {
   findById(id: string, ctx?: TransactionContext): Promise<Investment | null>;

@@ -33,8 +33,31 @@ export interface KardexEntryPersistence {
   exitKilos: number;
   /** Dato que tipea el usuario, solo en Ingreso y Venta (0 en Baja) — no se
    * deriva de nada. Se acumula en `Investment.total`, ver
-   * `computeMovementDelta`. */
+   * `computeMovementDelta`. Desde 2026-10-25 es el TOTAL FINAL: subtotal
+   * (kilos × `pricePerKilo` en modo "kilo", o el monto tipeado en modo
+   * "dinero") + `commission` + `transport` + `otherExpenses`. Lo calcula el
+   * formulario; acá se guarda tal cual. */
   total: number;
+  /** Bs. por kilo, en Ingreso/Venta (0 en Baja). En inversiones "por
+   * dinero" es solo informativo: no hay kilos, no entra en `total`. */
+  pricePerKilo: number;
+  /** Desbaste en kg, en Ingreso y Venta de inversiones "por kilo" (0 en el
+   * resto). Se descuenta de `entryKilos`/`exitKilos` SOLO para el subtotal
+   * (subtotal = (kilos − desbaste) × precio); el saldo de kilos sigue usando
+   * los kilos completos (a pedido del usuario, 2026-11-08). */
+  shrinkageKilos: number;
+  /** Solo Venta en modo "kilo", para la distribución de la liquidación de
+   * venta (2026-11-09) — NO entran en `total` ni en el saldo:
+   * `initialWeightPerHead` = peso con el que entró cada animal (kg, lo que
+   * se le devuelve al inversionista); `distributionCommission`/`feedCost` =
+   * comisión y alimento que se descuentan de lo que cobra el inversionista. */
+  initialWeightPerHead: number;
+  distributionCommission: number;
+  feedCost: number;
+  /** Gastos de Ingreso/Venta, ya incluidos en `total` (0 en Baja). */
+  commission: number;
+  transport: number;
+  otherExpenses: number;
   isDeleted: boolean;
   createdAt: Date;
 }
@@ -50,6 +73,14 @@ export interface KardexEntryFields {
   exitQuantity: number;
   exitKilos: number;
   total: number;
+  pricePerKilo: number;
+  shrinkageKilos: number;
+  initialWeightPerHead: number;
+  distributionCommission: number;
+  feedCost: number;
+  commission: number;
+  transport: number;
+  otherExpenses: number;
 }
 
 /**
@@ -99,6 +130,14 @@ export class KardexEntry {
         exitQuantity: props.exitQuantity,
         exitKilos: props.exitKilos,
         total: props.total,
+        pricePerKilo: props.pricePerKilo,
+        shrinkageKilos: props.shrinkageKilos,
+        initialWeightPerHead: props.initialWeightPerHead,
+        distributionCommission: props.distributionCommission,
+        feedCost: props.feedCost,
+        commission: props.commission,
+        transport: props.transport,
+        otherExpenses: props.otherExpenses,
       },
       props.isDeleted,
       props.createdAt,

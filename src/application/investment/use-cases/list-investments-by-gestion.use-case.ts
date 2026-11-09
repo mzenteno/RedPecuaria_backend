@@ -17,12 +17,15 @@ import {
 } from '@domain/common/paginated-result';
 import type { InvestmentWithInvestors } from './list-investments-by-property-paginated.use-case';
 import { resolveInvestmentTypeNames } from '../resolve-investment-type-names';
+import { resolveInvestors } from '../resolve-investors';
 
 export interface ListInvestmentsByGestionInput extends PaginationParams {
   gestion: number;
   companyId: string;
   propertyId?: string;
   investorUserId?: string;
+  /** Combo \"Estado\", ver `InvestmentListFilters.isFinished`. */
+  isFinished?: boolean;
 }
 
 /**
@@ -58,13 +61,13 @@ export class ListInvestmentsByGestionUseCase {
     );
     const items = await Promise.all(
       result.items.map(async (investment) => {
-        const [investorIds, property] = await Promise.all([
-          this.investmentRepository.findInvestorIds(investment.id),
+        const [investors, property] = await Promise.all([
+          resolveInvestors(this.investmentRepository, investment.id),
           this.propertyRepository.findById(investment.propertyId),
         ]);
         return {
           investment,
-          investorIds,
+          ...investors,
           propertyName: property?.name ?? '—',
           investmentTypeName:
             investmentTypeNames.get(investment.investmentTypeId) ?? '—',

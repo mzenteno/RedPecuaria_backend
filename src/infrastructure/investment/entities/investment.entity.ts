@@ -17,6 +17,15 @@ export class InvestmentEntity {
   @Column({ type: 'varchar', length: 255 })
   description: string;
 
+  @Column({
+    name: 'investor_share_percent',
+    type: 'numeric',
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  investorSharePercent: number | null;
+
   @Column({ name: 'balance_quantity', type: 'integer', default: 0 })
   balanceQuantity: number;
 

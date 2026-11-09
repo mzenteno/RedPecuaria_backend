@@ -11,5 +11,13 @@ export class KardexEntryResponseDto {
   exitQuantity: number;
   exitKilos: number;
   total: number;
+  pricePerKilo: number;
+  shrinkageKilos: number;
+  initialWeightPerHead: number;
+  distributionCommission: number;
+  feedCost: number;
+  commission: number;
+  transport: number;
+  otherExpenses: number;
   createdAt: Date;
 }

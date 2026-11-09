@@ -284,6 +284,8 @@ resultados incompletos.
 
 Ver el historial completo en [`changes/`](./changes/).
 
+- [2026-11-09 — Distribución de la ganancia de kilos en la liquidación de venta](./changes/2026-11-09-distribucion-en-liquidacion-de-venta.md)
+- [2026-10-25 — Precio por kilo y gastos en Ingreso/Venta del Kardex](./changes/2026-10-25-precio-por-kilo-y-gastos-en-kardex.md)
 - [2026-10-19 — "Terminada" pasa a ser por inversionista](./changes/2026-10-19-terminada-por-inversionista.md)
 - [2026-09-26 — Kilos/dinero ya no tienen piso en 0](./changes/2026-09-26-sin-piso-en-kilos-o-dinero.md)
 - [2026-09-26 — Una Baja en modo "por dinero" también cuenta como Haber](./changes/2026-09-26-baja-en-el-haber.md)

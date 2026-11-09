@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -8,6 +9,10 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import {
+  INVESTMENT_STATUSES,
+  type InvestmentStatus,
+} from './investment-status.query';
 
 export class ListInvestmentsByGestionQueryDto {
   @Type(() => Number)
@@ -44,4 +49,10 @@ export class ListInvestmentsByGestionQueryDto {
   @Min(1)
   @Max(100)
   pageSize?: number;
+
+  /** Combo "Estado" de la pantalla de Inversiones (estado de la inversión),
+   * ver `investment-status.query.ts`. */
+  @IsOptional()
+  @IsIn(INVESTMENT_STATUSES)
+  status?: InvestmentStatus;
 }

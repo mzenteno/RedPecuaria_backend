@@ -30,8 +30,10 @@ import { InvestmentNotFoundException } from '@domain/investment/exceptions/inves
 import { InvestmentTypeNotFoundException } from '@domain/investment/exceptions/investment-type-not-found.exception';
 import {
   TRANSACTION_MANAGER,
+  type TransactionContext,
   type TransactionManager,
 } from '@domain/core/ports/transaction-manager.port';
+import type { InvestmentInvestor } from '@domain/investment/entities/investment-investor';
 import { InvestmentInvestorNotFoundException } from '@domain/investment/exceptions/investment-investor-not-found.exception';
 import { assertInvestmentOwnership } from '../assert-investment-ownership';
 import { assertKardexInvestor } from '../assert-kardex-investor';
@@ -118,6 +120,14 @@ export class UpdateKardexEntryUseCase {
       exitQuantity: input.exitQuantity,
       exitKilos: input.exitKilos,
       total: input.total,
+      pricePerKilo: input.pricePerKilo,
+      shrinkageKilos: input.shrinkageKilos,
+      initialWeightPerHead: input.initialWeightPerHead,
+      distributionCommission: input.distributionCommission,
+      feedCost: input.feedCost,
+      commission: input.commission,
+      transport: input.transport,
+      otherExpenses: input.otherExpenses,
     };
     // Efecto neto sobre el saldo: se revierte lo que este movimiento venía
     // aportando con sus valores viejos y se aplica lo que aporta con los
@@ -162,52 +172,72 @@ export class UpdateKardexEntryUseCase {
       // `Investment.balance*` sigue siendo el agregado total — un cambio de
       // inversionista entre viejo y nuevo no le afecta, el neto es el
       // mismo. Las filas de `InvestmentInvestor` sí pueden ser DOS
-      // distintas si `oldInvestorUserId !== newInvestorUserId` — se revierte
-      // el delta viejo de quien lo tenía (si tenía, ver el comentario de
-      // `oldInvestorUserId` arriba) y se aplica el nuevo a quien corresponda
-      // ahora, en vez de un solo `netDelta` (que solo tendría sentido si
-      // fuera siempre la misma fila).
+      // distintas si `oldInvestorUserId !== newInvestorUserId` — ahí se
+      // revierte el delta viejo de quien lo tenía (si tenía, ver el
+      // comentario de `oldInvestorUserId` arriba) y se aplica el nuevo a quien
+      // corresponda ahora. Si es la misma fila, un solo `netDelta`.
       investment.applyBalanceDelta(netDelta);
       await this.investmentRepository.save(investment, ctx);
 
-      if (oldInvestorUserId !== null) {
-        const oldInvestor =
-          await this.investmentRepository.findInvestmentInvestor(
+      // Mismo inversionista antes y después (el caso normal: editar
+      // cantidades/precio sin cambiar de quién es el movimiento) → UN solo
+      // `netDelta`, igual que `Investment` arriba. Revertir primero y aplicar
+      // después pasa por un estado intermedio que nunca existe de verdad y
+      // lo rechazaba por "saldo insuficiente" (bug real, 2026-10-26: editar
+      // un Ingreso de 20 con una Venta de 1 posterior → 19 − 20 = −1).
+      if (oldInvestorUserId === newInvestorUserId) {
+        const investor = await this.loadInvestmentInvestor(
+          entry.investmentId,
+          newInvestorUserId,
+          ctx,
+        );
+        investor.applyBalanceDelta(netDelta);
+        await this.investmentRepository.saveInvestmentInvestor(investor, ctx);
+      } else {
+        if (oldInvestorUserId !== null) {
+          const oldInvestor = await this.loadInvestmentInvestor(
             entry.investmentId,
             oldInvestorUserId,
             ctx,
           );
-        if (!oldInvestor) {
-          throw new InvestmentInvestorNotFoundException(
-            entry.investmentId,
-            oldInvestorUserId,
+          oldInvestor.applyBalanceDelta(negateDelta(oldDelta));
+          await this.investmentRepository.saveInvestmentInvestor(
+            oldInvestor,
+            ctx,
           );
         }
-        oldInvestor.applyBalanceDelta(negateDelta(oldDelta));
-        await this.investmentRepository.saveInvestmentInvestor(
-          oldInvestor,
-          ctx,
-        );
-      }
 
-      const newInvestor =
-        await this.investmentRepository.findInvestmentInvestor(
+        const newInvestor = await this.loadInvestmentInvestor(
           entry.investmentId,
           newInvestorUserId,
           ctx,
         );
-      if (!newInvestor) {
-        throw new InvestmentInvestorNotFoundException(
-          entry.investmentId,
-          newInvestorUserId,
+        newInvestor.applyBalanceDelta(newDelta);
+        await this.investmentRepository.saveInvestmentInvestor(
+          newInvestor,
+          ctx,
         );
       }
-      newInvestor.applyBalanceDelta(newDelta);
-      await this.investmentRepository.saveInvestmentInvestor(newInvestor, ctx);
 
       entry.update(newFields);
       return this.kardexEntryRepository.save(entry, ctx);
     });
+  }
+
+  private async loadInvestmentInvestor(
+    investmentId: string,
+    userId: string,
+    ctx: TransactionContext,
+  ): Promise<InvestmentInvestor> {
+    const investor = await this.investmentRepository.findInvestmentInvestor(
+      investmentId,
+      userId,
+      ctx,
+    );
+    if (!investor) {
+      throw new InvestmentInvestorNotFoundException(investmentId, userId);
+    }
+    return investor;
   }
 
   private async resolveMovementType(id: string): Promise<MovementType> {

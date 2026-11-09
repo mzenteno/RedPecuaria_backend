@@ -14,6 +14,7 @@ export class InvestmentResponseDto {
   investmentTypeName: string;
   gestion: number;
   description: string;
+  investorSharePercent: number | null;
   /** Saldo vigente, mantenido en cada alta/edición/baja de un `KardexEntry`
    * — ver `Investment.applyBalanceDelta`. En inversiones "por dinero",
    * `total` hace el papel de saldo físico (equivalente a `balanceKilos` en

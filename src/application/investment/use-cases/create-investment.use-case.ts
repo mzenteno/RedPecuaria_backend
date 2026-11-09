@@ -40,6 +40,8 @@ export interface CreateInvestmentInput {
   companyId: string;
   gestion: number;
   description: string;
+  /** Ver `Investment.investorSharePercent`. */
+  investorSharePercent: number | null;
   investorUserIds: string[];
 }
 
@@ -95,6 +97,7 @@ export class CreateInvestmentUseCase {
         investmentTypeId: investmentType.id,
         gestion: input.gestion,
         description: input.description,
+        investorSharePercent: input.investorSharePercent,
       });
       const saved = await this.investmentRepository.save(investment, ctx);
       await this.investmentRepository.replaceInvestors(

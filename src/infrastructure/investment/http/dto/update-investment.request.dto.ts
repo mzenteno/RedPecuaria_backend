@@ -7,6 +7,8 @@ import {
   MaxLength,
   Min,
   MinLength,
+  IsNumber,
+  IsOptional,
 } from 'class-validator';
 
 const MIN_GESTION = 2000;
@@ -26,6 +28,14 @@ export class UpdateInvestmentRequestDto {
   @MinLength(1)
   @MaxLength(255)
   description: string;
+
+  /** % de la ganancia de kilos para el inversionista en una venta (0–100),
+   * ver `Investment.investorSharePercent`. `null`/ausente = sin definir. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100)
+  investorSharePercent?: number | null;
 
   @IsArray()
   @ArrayMinSize(1)

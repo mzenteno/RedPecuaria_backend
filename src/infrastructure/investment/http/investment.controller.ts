@@ -23,6 +23,7 @@ import { ListInvestmentsByGestionQueryDto } from './dto/list-investments-by-gest
 import { ListInvestmentsByPropertyPaginatedQueryDto } from './dto/list-investments-by-property-paginated.query.dto';
 import { ListInvestmentsByInvestorQueryDto } from './dto/list-investments-by-investor.query.dto';
 import { ListMyInvestmentsQueryDto } from './dto/list-my-investments.query.dto';
+import { statusToIsFinished } from './dto/investment-status.query';
 import { InvestmentResponseDto } from './dto/investment.response.dto';
 import { InvestmentListItemResponseDto } from './dto/investment-list-item.response.dto';
 import { InvestmentMapper } from './investment.mapper';
@@ -59,6 +60,7 @@ export class InvestmentController {
       await this.createInvestmentUseCase.execute({
         companyId,
         ...dto,
+        investorSharePercent: dto.investorSharePercent ?? null,
       });
     return InvestmentMapper.toResponse(
       investment,
@@ -79,6 +81,7 @@ export class InvestmentController {
         investmentId: id,
         companyId,
         ...dto,
+        investorSharePercent: dto.investorSharePercent ?? null,
       });
     return InvestmentMapper.toResponse(
       investment,
@@ -119,17 +122,10 @@ export class InvestmentController {
       propertyId: query.propertyId,
       investorUserId: query.investorUserId,
       search: query.search,
+      isFinished: statusToIsFinished(query.status),
     });
     return {
-      data: result.items.map(
-        ({ investment, investorIds, propertyName, investmentTypeName }) =>
-          InvestmentMapper.toListResponse(
-            investment,
-            investorIds,
-            propertyName,
-            investmentTypeName,
-          ),
-      ),
+      data: result.items.map((item) => InvestmentMapper.toListResponse(item)),
       meta: {
         total: result.total,
         page: result.page,
@@ -159,18 +155,11 @@ export class InvestmentController {
         gestion: query.gestion,
         investorUserId: query.investorUserId,
         search: query.search,
+        isFinished: statusToIsFinished(query.status),
       },
     );
     return {
-      data: result.items.map(
-        ({ investment, investorIds, propertyName, investmentTypeName }) =>
-          InvestmentMapper.toListResponse(
-            investment,
-            investorIds,
-            propertyName,
-            investmentTypeName,
-          ),
-      ),
+      data: result.items.map((item) => InvestmentMapper.toListResponse(item)),
       meta: {
         total: result.total,
         page: result.page,
@@ -201,17 +190,10 @@ export class InvestmentController {
       companyId,
       propertyId: query.propertyId,
       search: query.search,
+      isFinished: statusToIsFinished(query.status),
     });
     return {
-      data: result.items.map(
-        ({ investment, investorIds, propertyName, investmentTypeName }) =>
-          InvestmentMapper.toListResponse(
-            investment,
-            investorIds,
-            propertyName,
-            investmentTypeName,
-          ),
-      ),
+      data: result.items.map((item) => InvestmentMapper.toListResponse(item)),
       meta: {
         total: result.total,
         page: result.page,
@@ -236,20 +218,11 @@ export class InvestmentController {
       pageSize,
       investorUserId: userId,
       companyId,
-      isFinished:
-        query.status === undefined ? undefined : query.status === 'finished',
+      investorIsFinished: statusToIsFinished(query.status),
       orderByGestion: true,
     });
     return {
-      data: result.items.map(
-        ({ investment, investorIds, propertyName, investmentTypeName }) =>
-          InvestmentMapper.toListResponse(
-            investment,
-            investorIds,
-            propertyName,
-            investmentTypeName,
-          ),
-      ),
+      data: result.items.map((item) => InvestmentMapper.toListResponse(item)),
       meta: {
         total: result.total,
         page: result.page,

@@ -21,4 +21,7 @@ export class InvestmentListItemResponseDto {
   isFinished: boolean;
   createdAt: Date;
   investorIds: string[];
+  /** Subconjunto de `investorIds` con su parte terminada
+   * (`InvestmentInvestor.isFinished`). */
+  finishedInvestorIds: string[];
 }

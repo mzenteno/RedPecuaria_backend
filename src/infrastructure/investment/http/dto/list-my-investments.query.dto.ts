@@ -1,17 +1,17 @@
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 
-export const MY_INVESTMENTS_STATUSES = ['active', 'finished'] as const;
-export type MyInvestmentsStatus = (typeof MY_INVESTMENTS_STATUSES)[number];
+import {
+  INVESTMENT_STATUSES,
+  type InvestmentStatus,
+} from './investment-status.query';
 
 export class ListMyInvestmentsQueryDto {
-  /** Pestañas "Activas"/"Terminadas" de "Mis inversiones" (Kardex) — un
-   * string en vez de un booleano porque un `isFinished=false` en el query
-   * string llega como texto y `@Type(() => Boolean)` lo convertiría en
-   * `true`. Sin él, trae ambos estados. */
+  /** Pestañas "Activas"/"Terminadas" de "Mis inversiones" (Kardex) — estado
+   * del INVERSIONISTA, ver `investment-status.query.ts`. */
   @IsOptional()
-  @IsIn(MY_INVESTMENTS_STATUSES)
-  status?: MyInvestmentsStatus;
+  @IsIn(INVESTMENT_STATUSES)
+  status?: InvestmentStatus;
 
   @IsOptional()
   @Type(() => Number)

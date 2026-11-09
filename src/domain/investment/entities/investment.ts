@@ -22,6 +22,10 @@ export interface InvestmentPersistence {
    * inversionistas están terminados (`InvestmentInvestor.isFinished`, que
    * sí se marca a mano) — ver `syncInvestmentFinished`. */
   isFinished: boolean;
+  /** % de la ganancia de kilos que le toca al inversionista en una venta
+   * (0–100; la propiedad se queda con el resto) — para la distribución de
+   * la liquidación de venta (2026-11-09). `null` = todavía no definido. */
+  investorSharePercent: number | null;
   isDeleted: boolean;
   createdAt: Date;
 }
@@ -65,6 +69,7 @@ export class Investment {
     private _balanceKilos: number,
     private _total: number,
     private _isFinished: boolean,
+    private _investorSharePercent: number | null,
     private _isDeleted: boolean,
     public readonly createdAt: Date,
   ) {}
@@ -74,6 +79,7 @@ export class Investment {
     investmentTypeId: string;
     gestion: number;
     description: string;
+    investorSharePercent: number | null;
   }): Investment {
     return new Investment(
       null,
@@ -85,6 +91,7 @@ export class Investment {
       0,
       0,
       false,
+      props.investorSharePercent,
       false,
       new Date(),
     );
@@ -103,6 +110,7 @@ export class Investment {
       props.balanceKilos,
       props.total,
       props.isFinished,
+      props.investorSharePercent,
       props.isDeleted,
       props.createdAt,
     );
@@ -162,10 +170,16 @@ export class Investment {
     propertyId: string;
     gestion: number;
     description: string;
+    investorSharePercent: number | null;
   }): void {
     this._propertyId = props.propertyId;
     this._gestion = props.gestion;
     this._description = props.description;
+    this._investorSharePercent = props.investorSharePercent;
+  }
+
+  get investorSharePercent(): number | null {
+    return this._investorSharePercent;
   }
 
   /** Recalcula el estado derivado — quien llama
@@ -220,6 +234,7 @@ export class Investment {
       balanceKilos: this._balanceKilos,
       total: this._total,
       isFinished: this._isFinished,
+      investorSharePercent: this._investorSharePercent,
       isDeleted: this._isDeleted,
       createdAt: this.createdAt,
     };
