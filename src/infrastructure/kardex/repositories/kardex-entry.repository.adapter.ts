@@ -72,8 +72,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       .addSelect(
         `SUM(
           CASE
-            WHEN "movementType"."name" = 'ingreso' THEN entry.entry_kilos
-            WHEN "movementType"."name" = 'venta' THEN -entry.exit_kilos
+            WHEN "movementType"."name" = 'ingreso' THEN entry.entry_kilos - entry.shrinkage_kilos
+            WHEN "movementType"."name" = 'venta' THEN -(entry.exit_kilos - entry.shrinkage_kilos)
             WHEN "movementType"."name" = 'baja' THEN -entry.avg_weight
             ELSE 0
           END
@@ -251,9 +251,13 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       total: Number(row.total),
       pricePerKilo: Number(row.pricePerKilo),
       shrinkageKilos: Number(row.shrinkageKilos),
+      shrinkagePercent: Number(row.shrinkagePercent),
       initialWeightPerHead: Number(row.initialWeightPerHead),
       distributionCommission: Number(row.distributionCommission),
       feedCost: Number(row.feedCost),
+      transportDescription: row.transportDescription,
+      otherExpensesDescription: row.otherExpensesDescription,
+      commissionPercent: Number(row.commissionPercent),
       commission: Number(row.commission),
       transport: Number(row.transport),
       otherExpenses: Number(row.otherExpenses),
@@ -281,9 +285,13 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
     row.total = snapshot.total;
     row.pricePerKilo = snapshot.pricePerKilo;
     row.shrinkageKilos = snapshot.shrinkageKilos;
+    row.shrinkagePercent = snapshot.shrinkagePercent;
     row.initialWeightPerHead = snapshot.initialWeightPerHead;
     row.distributionCommission = snapshot.distributionCommission;
     row.feedCost = snapshot.feedCost;
+    row.transportDescription = snapshot.transportDescription;
+    row.otherExpensesDescription = snapshot.otherExpensesDescription;
+    row.commissionPercent = snapshot.commissionPercent;
     row.commission = snapshot.commission;
     row.transport = snapshot.transport;
     row.otherExpenses = snapshot.otherExpenses;

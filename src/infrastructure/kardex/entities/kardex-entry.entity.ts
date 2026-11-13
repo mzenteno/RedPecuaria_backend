@@ -69,6 +69,15 @@ export class KardexEntryEntity {
   shrinkageKilos: number;
 
   @Column({
+    name: 'shrinkage_percent',
+    type: 'numeric',
+    precision: 5,
+    scale: 2,
+    default: 0,
+  })
+  shrinkagePercent: number;
+
+  @Column({
     name: 'initial_weight_per_head',
     type: 'numeric',
     precision: 10,
@@ -94,6 +103,31 @@ export class KardexEntryEntity {
     default: 0,
   })
   feedCost: number;
+
+  @Column({
+    name: 'transport_description',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
+  transportDescription: string;
+
+  @Column({
+    name: 'other_expenses_description',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
+  otherExpensesDescription: string;
+
+  @Column({
+    name: 'commission_percent',
+    type: 'numeric',
+    precision: 5,
+    scale: 2,
+    default: 0,
+  })
+  commissionPercent: number;
 
   @Column({ type: 'numeric', precision: 14, scale: 2, default: 0 })
   commission: number;

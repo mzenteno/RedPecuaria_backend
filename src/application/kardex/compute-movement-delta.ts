@@ -35,6 +35,11 @@ import type { InvestmentBalanceDelta } from '@domain/investment/entities/investm
  * siempre en 0, como siempre. `kilos`/`entryKilos`/`exitKilos` en modo
  * dinero siempre vienen en 0 desde el formulario (no se piden), así que no
  * hace falta un caso aparte para esos campos.
+ *
+ * Desbaste (2026-11-09): en Ingreso y Venta el kardex trabaja con el PESO
+ * NETO (`entryKilos`/`exitKilos` − `shrinkageKilos`), no con el peso total —
+ * a pedido del usuario, corrige la decisión inicial de usar el total. En
+ * modo "dinero" `shrinkageKilos` siempre es 0.
  */
 export function computeMovementDelta(fields: {
   movementType: MovementType;
@@ -44,12 +49,13 @@ export function computeMovementDelta(fields: {
   entryKilos: number;
   exitQuantity: number;
   exitKilos: number;
+  shrinkageKilos: number;
   total: number;
 }): InvestmentBalanceDelta {
   if (fields.movementType.isIngreso()) {
     return {
       quantity: fields.entryQuantity,
-      kilos: fields.entryKilos,
+      kilos: fields.entryKilos - fields.shrinkageKilos,
       total: fields.total,
     };
   }
@@ -63,7 +69,7 @@ export function computeMovementDelta(fields: {
   // Venta.
   return {
     quantity: -fields.exitQuantity,
-    kilos: -fields.exitKilos,
+    kilos: -(fields.exitKilos - fields.shrinkageKilos),
     total: fields.investmentType.isDinero() ? -fields.total : fields.total,
   };
 }

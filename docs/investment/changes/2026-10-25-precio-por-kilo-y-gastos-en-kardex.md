@@ -48,3 +48,32 @@
 - **Venta (mismo día):** el desbaste también aplica a la Venta, con la misma regla:
   subtotal = (kilos de salida − desbaste) × precio, y el saldo descuenta los kilos de salida
   completos. La liquidación de venta muestra DESB 5% y PESO NET igual que la de compra.
+
+## 2026-11-09 — El Kardex usa el peso NETO
+
+Corrige la decisión del 2026-11-08: a pedido del usuario, el Kardex trabaja con el **peso neto**
+(kilos − desbaste), no con el peso total.
+
+- **Saldo** (`computeMovementDelta`, recibe `shrinkageKilos`): Ingreso suma el peso neto, Venta
+  resta el peso neto.
+- **Saldo corrido** (SQL del listado): mismo criterio.
+- **Listado** (`KardexEntryMapper.toListResponse`): `entryKilos`/`exitKilos` vienen en neto, así la
+  tabla y el PDF del Kardex muestran el peso neto. El detalle (`toResponse`) sigue en peso total,
+  porque el diálogo de edición lo necesita.
+- **Peso promedio** del movimiento: peso neto / cantidad.
+- Migración `UseNetKilosInKardexBalances`: corrige el saldo de kilos guardado (inversión e
+  inversionista) y el peso promedio de los movimientos activos que ya tenían desbaste.
+
+## 2026-11-11 — Desbaste y comisión en porcentaje
+
+- El usuario tipea **Desbaste %** (del peso bruto) y **Comisión %** (del
+  subtotal). Nuevas columnas `shrinkage_percent` y `commission_percent`
+  (`numeric(5,2)`, migración `1790100000000`).
+- `shrinkage_kilos` y `commission` se siguen guardando, calculados por el
+  formulario (peso bruto × % / 100 y subtotal × % / 100). El saldo, la tabla
+  y los PDFs no cambian de cálculo.
+- La migración completa el % de los movimientos existentes a partir de lo
+  ya cargado (redondeado a 2 decimales), sin tocar los kg/Bs. guardados. El
+  formulario recalcula los kg/Bs. solo si cambia algo de lo que dependen.
+- La liquidación de compra/venta muestra el % en el encabezado
+  ("DESB 2%", "COMISIÓN 3%").

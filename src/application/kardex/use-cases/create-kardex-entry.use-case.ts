@@ -129,9 +129,13 @@ export class CreateKardexEntryUseCase {
           total: input.total,
           pricePerKilo: input.pricePerKilo,
           shrinkageKilos: input.shrinkageKilos,
+          shrinkagePercent: input.shrinkagePercent,
           initialWeightPerHead: input.initialWeightPerHead,
           distributionCommission: input.distributionCommission,
           feedCost: input.feedCost,
+          transportDescription: input.transportDescription,
+          otherExpensesDescription: input.otherExpensesDescription,
+          commissionPercent: input.commissionPercent,
           commission: input.commission,
           transport: input.transport,
           otherExpenses: input.otherExpenses,
@@ -147,6 +151,7 @@ export class CreateKardexEntryUseCase {
         entryKilos: input.entryKilos,
         exitQuantity: input.exitQuantity,
         exitKilos: input.exitKilos,
+        shrinkageKilos: input.shrinkageKilos,
         total: input.total,
       });
 

@@ -5,6 +5,8 @@ import {
   IsString,
   Min,
   MinLength,
+  MaxLength,
+  Max,
 } from 'class-validator';
 
 export class UpdateKardexEntryRequestDto {
@@ -61,6 +63,12 @@ export class UpdateKardexEntryRequestDto {
   @Min(0)
   shrinkageKilos: number;
 
+  /** Desbaste en % del peso bruto — `shrinkageKilos` ya viene calculado. */
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  shrinkagePercent: number;
+
   /** Distribución de la liquidación de venta (solo Venta en modo "kilo"; 0
    * en el resto) — ver `KardexEntryFields.initialWeightPerHead`. No entran
    * en `total`. */
@@ -75,6 +83,22 @@ export class UpdateKardexEntryRequestDto {
   @IsNumber()
   @Min(0)
   feedCost: number;
+
+  /** Texto de las líneas de Transporte/Otros gastos en la liquidación —
+   * puede venir vacío (el PDF usa el texto fijo). */
+  @IsString()
+  @MaxLength(255)
+  transportDescription: string;
+
+  @IsString()
+  @MaxLength(255)
+  otherExpensesDescription: string;
+
+  /** Comisión en % del subtotal — `commission` ya viene calculada en Bs. */
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  commissionPercent: number;
 
   /** Gastos de Ingreso/Venta — ya vienen sumados en `total` (0 en Baja). */
   @IsNumber()

@@ -122,9 +122,13 @@ export class UpdateKardexEntryUseCase {
       total: input.total,
       pricePerKilo: input.pricePerKilo,
       shrinkageKilos: input.shrinkageKilos,
+      shrinkagePercent: input.shrinkagePercent,
       initialWeightPerHead: input.initialWeightPerHead,
       distributionCommission: input.distributionCommission,
       feedCost: input.feedCost,
+      transportDescription: input.transportDescription,
+      otherExpensesDescription: input.otherExpensesDescription,
+      commissionPercent: input.commissionPercent,
       commission: input.commission,
       transport: input.transport,
       otherExpenses: input.otherExpenses,
@@ -142,6 +146,7 @@ export class UpdateKardexEntryUseCase {
       entryKilos: entry.fields.entryKilos,
       exitQuantity: entry.fields.exitQuantity,
       exitKilos: entry.fields.exitKilos,
+      shrinkageKilos: entry.fields.shrinkageKilos,
       total: entry.fields.total,
     });
     const newDelta = computeMovementDelta({
@@ -152,6 +157,7 @@ export class UpdateKardexEntryUseCase {
       entryKilos: newFields.entryKilos,
       exitQuantity: newFields.exitQuantity,
       exitKilos: newFields.exitKilos,
+      shrinkageKilos: newFields.shrinkageKilos,
       total: newFields.total,
     });
     const netDelta = {

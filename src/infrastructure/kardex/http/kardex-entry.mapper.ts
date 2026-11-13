@@ -34,9 +34,13 @@ export class KardexEntryMapper {
       investorName,
       avgWeight: entry.fields.avgWeight,
       entryQuantity: entry.fields.entryQuantity,
-      entryKilos: entry.fields.entryKilos,
+      // El listado (tabla y PDF del Kardex) muestra el PESO NETO —
+      // kilos − desbaste (2026-11-09), mismo criterio que el saldo
+      // (`computeMovementDelta`). El detalle (`toResponse`) sigue
+      // devolviendo el peso total: el diálogo de edición lo necesita.
+      entryKilos: entry.fields.entryKilos - entry.fields.shrinkageKilos,
       exitQuantity: entry.fields.exitQuantity,
-      exitKilos: entry.fields.exitKilos,
+      exitKilos: entry.fields.exitKilos - entry.fields.shrinkageKilos,
       runningBalanceQuantity,
       runningBalanceKilos,
       runningBalanceTotal,

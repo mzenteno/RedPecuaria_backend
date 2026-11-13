@@ -98,6 +98,7 @@ export class DeactivateKardexEntryUseCase {
         entryKilos: entry.fields.entryKilos,
         exitQuantity: entry.fields.exitQuantity,
         exitKilos: entry.fields.exitKilos,
+        shrinkageKilos: entry.fields.shrinkageKilos,
         total: entry.fields.total,
       }),
     );

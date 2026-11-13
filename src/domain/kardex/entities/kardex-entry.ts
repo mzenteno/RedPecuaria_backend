@@ -42,10 +42,14 @@ export interface KardexEntryPersistence {
    * dinero" es solo informativo: no hay kilos, no entra en `total`. */
   pricePerKilo: number;
   /** Desbaste en kg, en Ingreso y Venta de inversiones "por kilo" (0 en el
-   * resto). Se descuenta de `entryKilos`/`exitKilos` SOLO para el subtotal
-   * (subtotal = (kilos − desbaste) × precio); el saldo de kilos sigue usando
-   * los kilos completos (a pedido del usuario, 2026-11-08). */
+   * resto). Se descuenta de `entryKilos`/`exitKilos` (peso bruto) para el
+   * peso neto, que es el que usan el subtotal y el saldo de kilos
+   * (2026-11-09). */
   shrinkageKilos: number;
+  /** Desbaste en % del peso bruto (2026-11-11) — lo que tipea el usuario;
+   * `shrinkageKilos` es el resultado (peso bruto × % / 100), lo calcula el
+   * formulario y se guarda igual que antes para el saldo y los PDFs. */
+  shrinkagePercent: number;
   /** Solo Venta en modo "kilo", para la distribución de la liquidación de
    * venta (2026-11-09) — NO entran en `total` ni en el saldo:
    * `initialWeightPerHead` = peso con el que entró cada animal (kg, lo que
@@ -54,6 +58,13 @@ export interface KardexEntryPersistence {
   initialWeightPerHead: number;
   distributionCommission: number;
   feedCost: number;
+  /** Texto libre de las líneas "Transporte"/"Otros gastos" en la liquidación
+   * de compra/venta (2026-11-10). Vacío = el PDF usa el texto fijo. */
+  transportDescription: string;
+  otherExpensesDescription: string;
+  /** Comisión en % del subtotal (2026-11-11) — lo que tipea el usuario;
+   * `commission` es el resultado en Bs. (subtotal × % / 100). */
+  commissionPercent: number;
   /** Gastos de Ingreso/Venta, ya incluidos en `total` (0 en Baja). */
   commission: number;
   transport: number;
@@ -75,9 +86,13 @@ export interface KardexEntryFields {
   total: number;
   pricePerKilo: number;
   shrinkageKilos: number;
+  shrinkagePercent: number;
   initialWeightPerHead: number;
   distributionCommission: number;
   feedCost: number;
+  transportDescription: string;
+  otherExpensesDescription: string;
+  commissionPercent: number;
   commission: number;
   transport: number;
   otherExpenses: number;
@@ -132,9 +147,13 @@ export class KardexEntry {
         total: props.total,
         pricePerKilo: props.pricePerKilo,
         shrinkageKilos: props.shrinkageKilos,
+        shrinkagePercent: props.shrinkagePercent,
         initialWeightPerHead: props.initialWeightPerHead,
         distributionCommission: props.distributionCommission,
         feedCost: props.feedCost,
+        transportDescription: props.transportDescription,
+        otherExpensesDescription: props.otherExpensesDescription,
+        commissionPercent: props.commissionPercent,
         commission: props.commission,
         transport: props.transport,
         otherExpenses: props.otherExpenses,
