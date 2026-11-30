@@ -121,6 +121,22 @@ export class KardexEntryEntity {
   otherExpensesDescription: string;
 
   @Column({
+    name: 'other_expenses_2_description',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
+  otherExpenses2Description: string;
+
+  @Column({
+    name: 'other_expenses_3_description',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
+  otherExpenses3Description: string;
+
+  @Column({
     name: 'commission_percent',
     type: 'numeric',
     precision: 5,
@@ -143,6 +159,24 @@ export class KardexEntryEntity {
     default: 0,
   })
   otherExpenses: number;
+
+  @Column({
+    name: 'other_expenses_2',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  otherExpenses2: number;
+
+  @Column({
+    name: 'other_expenses_3',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  otherExpenses3: number;
 
   @Column({ name: 'is_deleted', type: 'boolean', default: false })
   isDeleted: boolean;

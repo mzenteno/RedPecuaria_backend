@@ -257,10 +257,14 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       feedCost: Number(row.feedCost),
       transportDescription: row.transportDescription,
       otherExpensesDescription: row.otherExpensesDescription,
+      otherExpenses2Description: row.otherExpenses2Description,
+      otherExpenses3Description: row.otherExpenses3Description,
       commissionPercent: Number(row.commissionPercent),
       commission: Number(row.commission),
       transport: Number(row.transport),
       otherExpenses: Number(row.otherExpenses),
+      otherExpenses2: Number(row.otherExpenses2),
+      otherExpenses3: Number(row.otherExpenses3),
       isDeleted: row.isDeleted,
       createdAt: row.createdAt,
     });
@@ -291,10 +295,14 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
     row.feedCost = snapshot.feedCost;
     row.transportDescription = snapshot.transportDescription;
     row.otherExpensesDescription = snapshot.otherExpensesDescription;
+    row.otherExpenses2Description = snapshot.otherExpenses2Description;
+    row.otherExpenses3Description = snapshot.otherExpenses3Description;
     row.commissionPercent = snapshot.commissionPercent;
     row.commission = snapshot.commission;
     row.transport = snapshot.transport;
     row.otherExpenses = snapshot.otherExpenses;
+    row.otherExpenses2 = snapshot.otherExpenses2;
+    row.otherExpenses3 = snapshot.otherExpenses3;
     row.isDeleted = snapshot.isDeleted;
     row.createdAt = snapshot.createdAt;
     return row;

@@ -77,3 +77,11 @@ Corrige la decisión del 2026-11-08: a pedido del usuario, el Kardex trabaja con
   formulario recalcula los kg/Bs. solo si cambia algo de lo que dependen.
 - La liquidación de compra/venta muestra el % en el encabezado
   ("DESB 2%", "COMISIÓN 3%").
+
+## 2026-11-14 — Otros gastos 1, 2 y 3
+
+- "Otros gastos" pasa a ser tres: `other_expenses` (1, la columna que ya
+  existía), `other_expenses_2` y `other_expenses_3`, cada uno con su
+  descripción (migración `1790200000000`). Los tres se suman al `total`.
+- La liquidación de compra/venta muestra una línea por cada uno que tenga
+  monto, con su descripción (o "Otros gastos" si está vacía).

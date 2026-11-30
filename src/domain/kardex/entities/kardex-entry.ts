@@ -35,7 +35,7 @@ export interface KardexEntryPersistence {
    * deriva de nada. Se acumula en `Investment.total`, ver
    * `computeMovementDelta`. Desde 2026-10-25 es el TOTAL FINAL: subtotal
    * (kilos × `pricePerKilo` en modo "kilo", o el monto tipeado en modo
-   * "dinero") + `commission` + `transport` + `otherExpenses`. Lo calcula el
+   * "dinero") + `commission` + `transport` + `otherExpenses` (+ 2 y 3). Lo calcula el
    * formulario; acá se guarda tal cual. */
   total: number;
   /** Bs. por kilo, en Ingreso/Venta (0 en Baja). En inversiones "por
@@ -62,6 +62,8 @@ export interface KardexEntryPersistence {
    * de compra/venta (2026-11-10). Vacío = el PDF usa el texto fijo. */
   transportDescription: string;
   otherExpensesDescription: string;
+  otherExpenses2Description: string;
+  otherExpenses3Description: string;
   /** Comisión en % del subtotal (2026-11-11) — lo que tipea el usuario;
    * `commission` es el resultado en Bs. (subtotal × % / 100). */
   commissionPercent: number;
@@ -69,6 +71,8 @@ export interface KardexEntryPersistence {
   commission: number;
   transport: number;
   otherExpenses: number;
+  otherExpenses2: number;
+  otherExpenses3: number;
   isDeleted: boolean;
   createdAt: Date;
 }
@@ -92,10 +96,14 @@ export interface KardexEntryFields {
   feedCost: number;
   transportDescription: string;
   otherExpensesDescription: string;
+  otherExpenses2Description: string;
+  otherExpenses3Description: string;
   commissionPercent: number;
   commission: number;
   transport: number;
   otherExpenses: number;
+  otherExpenses2: number;
+  otherExpenses3: number;
 }
 
 /**
@@ -153,10 +161,14 @@ export class KardexEntry {
         feedCost: props.feedCost,
         transportDescription: props.transportDescription,
         otherExpensesDescription: props.otherExpensesDescription,
+        otherExpenses2Description: props.otherExpenses2Description,
+        otherExpenses3Description: props.otherExpenses3Description,
         commissionPercent: props.commissionPercent,
         commission: props.commission,
         transport: props.transport,
         otherExpenses: props.otherExpenses,
+        otherExpenses2: props.otherExpenses2,
+        otherExpenses3: props.otherExpenses3,
       },
       props.isDeleted,
       props.createdAt,

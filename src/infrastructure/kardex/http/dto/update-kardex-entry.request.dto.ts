@@ -94,6 +94,14 @@ export class UpdateKardexEntryRequestDto {
   @MaxLength(255)
   otherExpensesDescription: string;
 
+  @IsString()
+  @MaxLength(255)
+  otherExpenses2Description: string;
+
+  @IsString()
+  @MaxLength(255)
+  otherExpenses3Description: string;
+
   /** Comisión en % del subtotal — `commission` ya viene calculada en Bs. */
   @IsNumber()
   @Min(0)
@@ -112,4 +120,12 @@ export class UpdateKardexEntryRequestDto {
   @IsNumber()
   @Min(0)
   otherExpenses: number;
+
+  @IsNumber()
+  @Min(0)
+  otherExpenses2: number;
+
+  @IsNumber()
+  @Min(0)
+  otherExpenses3: number;
 }

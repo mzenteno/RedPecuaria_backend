@@ -128,10 +128,14 @@ export class UpdateKardexEntryUseCase {
       feedCost: input.feedCost,
       transportDescription: input.transportDescription,
       otherExpensesDescription: input.otherExpensesDescription,
+      otherExpenses2Description: input.otherExpenses2Description,
+      otherExpenses3Description: input.otherExpenses3Description,
       commissionPercent: input.commissionPercent,
       commission: input.commission,
       transport: input.transport,
       otherExpenses: input.otherExpenses,
+      otherExpenses2: input.otherExpenses2,
+      otherExpenses3: input.otherExpenses3,
     };
     // Efecto neto sobre el saldo: se revierte lo que este movimiento venía
     // aportando con sus valores viejos y se aplica lo que aporta con los

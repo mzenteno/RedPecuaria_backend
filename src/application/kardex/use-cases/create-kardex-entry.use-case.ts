@@ -135,10 +135,14 @@ export class CreateKardexEntryUseCase {
           feedCost: input.feedCost,
           transportDescription: input.transportDescription,
           otherExpensesDescription: input.otherExpensesDescription,
+          otherExpenses2Description: input.otherExpenses2Description,
+          otherExpenses3Description: input.otherExpenses3Description,
           commissionPercent: input.commissionPercent,
           commission: input.commission,
           transport: input.transport,
           otherExpenses: input.otherExpenses,
+          otherExpenses2: input.otherExpenses2,
+          otherExpenses3: input.otherExpenses3,
         },
       });
       const saved = await this.kardexEntryRepository.save(entry, ctx);

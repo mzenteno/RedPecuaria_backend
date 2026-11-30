@@ -19,9 +19,13 @@ export class KardexEntryResponseDto {
   feedCost: number;
   transportDescription: string;
   otherExpensesDescription: string;
+  otherExpenses2Description: string;
+  otherExpenses3Description: string;
   commissionPercent: number;
   commission: number;
   transport: number;
   otherExpenses: number;
+  otherExpenses2: number;
+  otherExpenses3: number;
   createdAt: Date;
 }
