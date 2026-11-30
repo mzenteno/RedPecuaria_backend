@@ -66,10 +66,14 @@ export function computeMovementDelta(fields: {
       total: fields.investmentType.isDinero() ? -fields.avgWeight : 0,
     };
   }
-  // Venta.
+  // Venta. En modo "dinero" la Venta también pide kilos desde 2026-11-29
+  // (la liquidación de venta de capital cobra por peso neto × precio por
+  // kilo, igual que en modo "kilo"), pero NO tocan el saldo de kilos: en ese
+  // modo el Ingreso no suma kilos, así que restarlos dejaría el saldo de
+  // kilos en negativo. El saldo de dinero sigue igual que antes.
   return {
     quantity: -fields.exitQuantity,
-    kilos: -(fields.exitKilos - fields.shrinkageKilos),
+    kilos: fields.investmentType.isDinero() ? 0 : -(fields.exitKilos - fields.shrinkageKilos),
     total: fields.investmentType.isDinero() ? -fields.total : fields.total,
   };
 }
