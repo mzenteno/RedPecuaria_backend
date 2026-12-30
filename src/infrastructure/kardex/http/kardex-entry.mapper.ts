@@ -32,7 +32,9 @@ export class KardexEntryMapper {
       detail: entry.fields.detail,
       movementTypeName,
       investorName,
-      avgWeight: entry.fields.avgWeight,
+      // Venta en modo "kilo" (2026-12-28): el promedio del saldo previo — la
+      // venta no cambia el peso promedio. Solo para mostrar.
+      avgWeight: item.kardexAvgWeight ?? entry.fields.avgWeight,
       entryQuantity: entry.fields.entryQuantity,
       // El listado (tabla y PDF del Kardex) muestra el PESO NETO —
       // kilos − desbaste (2026-11-09), mismo criterio que el saldo
@@ -40,12 +42,17 @@ export class KardexEntryMapper {
       // devolviendo el peso total: el diálogo de edición lo necesita.
       entryKilos: entry.fields.entryKilos - entry.fields.shrinkageKilos,
       exitQuantity: entry.fields.exitQuantity,
-      exitKilos: entry.fields.exitKilos - entry.fields.shrinkageKilos,
+      // Venta en modo "kilo" (2026-12-28): cantidad × peso promedio previo
+      // (`kardexExitKilos`), solo para mostrar.
+      exitKilos:
+        item.kardexExitKilos ??
+        entry.fields.exitKilos - entry.fields.shrinkageKilos,
       runningBalanceQuantity,
       runningBalanceKilos,
       runningBalanceTotal,
       debe,
       haber,
+      exitTotal: item.kardexExitTotal,
     };
   }
 }

@@ -14,6 +14,22 @@ export class KardexEntryEntity {
   @Column({ type: 'varchar', length: 255 })
   detail: string;
 
+  @Column({
+    name: 'liquidation_detail',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
+  liquidationDetail: string;
+
+  @Column({
+    name: 'liquidation_title',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
+  liquidationTitle: string;
+
   @Column({ name: 'movement_type_id', type: 'bigint' })
   movementTypeId: string;
 
@@ -103,6 +119,24 @@ export class KardexEntryEntity {
     default: 0,
   })
   feedCost: number;
+
+  @Column({
+    name: 'property_commission',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  propertyCommission: number;
+
+  @Column({
+    name: 'property_feed_cost',
+    type: 'numeric',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  propertyFeedCost: number;
 
   @Column({
     name: 'transport_description',

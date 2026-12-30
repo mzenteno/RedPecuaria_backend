@@ -119,6 +119,8 @@ export class CreateKardexEntryUseCase {
         fields: {
           entryDate: input.entryDate,
           detail: input.detail,
+          liquidationDetail: input.liquidationDetail,
+          liquidationTitle: input.liquidationTitle,
           movementTypeId: input.movementTypeId,
           investorUserId: input.investorUserId,
           avgWeight: input.avgWeight,
@@ -133,6 +135,8 @@ export class CreateKardexEntryUseCase {
           initialWeightPerHead: input.initialWeightPerHead,
           distributionCommission: input.distributionCommission,
           feedCost: input.feedCost,
+          propertyCommission: input.propertyCommission,
+          propertyFeedCost: input.propertyFeedCost,
           transportDescription: input.transportDescription,
           otherExpensesDescription: input.otherExpensesDescription,
           otherExpenses2Description: input.otherExpenses2Description,

@@ -74,7 +74,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
           CASE
             WHEN "movementType"."name" = 'ingreso' THEN entry.entry_kilos - entry.shrinkage_kilos
             WHEN "movementType"."name" = 'venta' THEN -(entry.exit_kilos - entry.shrinkage_kilos)
-            WHEN "movementType"."name" = 'baja' THEN -entry.avg_weight
+            -- Baja: no resta kilos (2026-12-28) — el peso se reparte entre las
+            -- cabezas que quedan (solo cambia el peso promedio).
             ELSE 0
           END
         ) OVER (ORDER BY entry.entry_date, entry.created_at)`,
@@ -143,8 +144,88 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
         investorName: raw[index]?.investorName ?? null,
         debe: Number(raw[index]?.debe ?? 0),
         haber: Number(raw[index]?.haber ?? 0),
+        kardexExitKilos: null,
+        kardexAvgWeight: null,
+        kardexExitTotal: null,
       }),
     );
+
+    // Modo "kilo", solo presentación (2026-12-28): una Venta sale del saldo
+    // de kilos a PESO PROMEDIO — cantidad vendida × (saldo de kilos / saldo
+    // de cabezas justo antes), no con el peso real vendido (que sigue en la
+    // liquidación). Se recorre el historial completo en orden; el promedio
+    // va sin redondear, así vender todo deja el saldo en 0.
+    let displayBalanceKilos: number | null = null;
+    if (!params.investmentTypeIsDinero) {
+      let quantity = 0;
+      let kilos = 0;
+      for (const item of allItems) {
+        const fields = item.entry.fields;
+        if (item.movementTypeName === 'ingreso') {
+          quantity += fields.entryQuantity;
+          kilos += fields.entryKilos - fields.shrinkageKilos;
+        } else if (item.movementTypeName === 'venta') {
+          const average = quantity > 0 ? kilos / quantity : 0;
+          const exitKilos =
+            Math.round(fields.exitQuantity * average * 100) / 100;
+          item.kardexExitKilos = exitKilos;
+          quantity -= fields.exitQuantity;
+          // Si la venta deja el saldo en 0 cabezas, su promedio es 0
+          // (2026-12-28, a pedido del usuario): ya no queda ganado.
+          item.kardexAvgWeight =
+            quantity > 0 ? Math.round(average * 100) / 100 : 0;
+          kilos -= exitKilos;
+        } else {
+          // Baja: solo resta cabezas.
+          quantity -= fields.exitQuantity;
+        }
+        item.runningBalanceKilos = Math.round(kilos * 100) / 100;
+      }
+      displayBalanceKilos = Math.round(kilos * 100) / 100;
+    }
+
+    // Modo "dinero", mismo criterio en Bs. (2026-12-28): la Venta sale del
+    // saldo a MONTO PROMEDIO (cantidad × saldo Bs. / saldo de cabezas justo
+    // antes) y no cambia el promedio; solo la Baja lo cambia (resta cabezas y
+    // su "Total Bs." tipeado, como siempre). El Haber sigue siendo `total`.
+    let displayBalanceTotal: number | null = null;
+    if (params.investmentTypeIsDinero) {
+      let quantity = 0;
+      let balance = 0;
+      for (const item of allItems) {
+        const fields = item.entry.fields;
+        if (item.movementTypeName === 'ingreso') {
+          quantity += fields.entryQuantity;
+          balance += fields.total;
+        } else if (item.movementTypeName === 'venta') {
+          const average = quantity > 0 ? balance / quantity : 0;
+          const exitTotal =
+            Math.round(fields.exitQuantity * average * 100) / 100;
+          item.kardexExitTotal = exitTotal;
+          quantity -= fields.exitQuantity;
+          // Si la venta deja el saldo en 0 cabezas, su promedio es 0
+          // (2026-12-28, a pedido del usuario): ya no queda ganado.
+          item.kardexAvgWeight =
+            quantity > 0 ? Math.round(average * 100) / 100 : 0;
+          balance -= exitTotal;
+        } else {
+          quantity -= fields.exitQuantity;
+          balance -= fields.avgWeight;
+        }
+        item.runningBalanceTotal = Math.round(balance * 100) / 100;
+      }
+      displayBalanceTotal = Math.round(balance * 100) / 100;
+    }
+
+    // Búsqueda por detalle: se filtra acá, DESPUÉS de calcular los saldos
+    // sobre el historial completo (2026-12-28) — antes iba en el SQL y la
+    // ventana del saldo corrido veía solo las filas encontradas.
+    const search = params.search?.trim().toLowerCase();
+    const visibleItems = search
+      ? allItems.filter((item) =>
+          item.entry.fields.detail.toLowerCase().includes(search),
+        )
+      : allItems;
 
     // Debe/Haber de TODO el historial activo (no solo la página) — para el
     // footer de la tabla en el frontend. Se suma acá, sobre `allItems`
@@ -155,19 +236,21 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
     // corresponde) — no hay que volver a mirar `movementTypeName` acá.
     let totalDebe = 0;
     let totalHaber = 0;
-    for (const item of allItems) {
+    for (const item of visibleItems) {
       totalDebe += item.debe;
       totalHaber += item.haber;
     }
 
     const start = (params.page - 1) * params.pageSize;
     return {
-      items: allItems.slice(start, start + params.pageSize),
-      total: allItems.length,
+      items: visibleItems.slice(start, start + params.pageSize),
+      total: visibleItems.length,
       page: params.page,
       pageSize: params.pageSize,
       totalDebe,
       totalHaber,
+      displayBalanceKilos,
+      displayBalanceTotal,
     };
   }
 
@@ -199,12 +282,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       })
       .andWhere('entry.is_deleted = false');
 
-    if (params.search) {
-      query.andWhere('entry.detail ILIKE :search', {
-        search: `%${params.search}%`,
-      });
-    }
-
+    // La búsqueda por detalle se aplica en memoria, después de calcular los
+    // saldos (ver `findActiveByInvestment`).
     return query;
   }
 
@@ -239,6 +318,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       investmentId: row.investmentId,
       entryDate: row.entryDate,
       detail: row.detail,
+      liquidationDetail: row.liquidationDetail,
+      liquidationTitle: row.liquidationTitle,
       movementTypeId: row.movementTypeId,
       investorUserId: row.investorUserId,
       // `numeric` vuelve como string con el driver `pg` — convertir a mano
@@ -255,6 +336,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
       initialWeightPerHead: Number(row.initialWeightPerHead),
       distributionCommission: Number(row.distributionCommission),
       feedCost: Number(row.feedCost),
+      propertyCommission: Number(row.propertyCommission),
+      propertyFeedCost: Number(row.propertyFeedCost),
       transportDescription: row.transportDescription,
       otherExpensesDescription: row.otherExpensesDescription,
       otherExpenses2Description: row.otherExpenses2Description,
@@ -279,6 +362,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
     row.investmentId = snapshot.investmentId;
     row.entryDate = snapshot.entryDate;
     row.detail = snapshot.detail;
+    row.liquidationDetail = snapshot.liquidationDetail;
+    row.liquidationTitle = snapshot.liquidationTitle;
     row.movementTypeId = snapshot.movementTypeId;
     row.investorUserId = snapshot.investorUserId;
     row.avgWeight = snapshot.avgWeight;
@@ -293,6 +378,8 @@ export class KardexEntryRepositoryAdapter implements KardexEntryRepository {
     row.initialWeightPerHead = snapshot.initialWeightPerHead;
     row.distributionCommission = snapshot.distributionCommission;
     row.feedCost = snapshot.feedCost;
+    row.propertyCommission = snapshot.propertyCommission;
+    row.propertyFeedCost = snapshot.propertyFeedCost;
     row.transportDescription = snapshot.transportDescription;
     row.otherExpensesDescription = snapshot.otherExpensesDescription;
     row.otherExpenses2Description = snapshot.otherExpenses2Description;

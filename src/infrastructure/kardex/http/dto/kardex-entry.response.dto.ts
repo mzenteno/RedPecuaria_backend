@@ -3,6 +3,8 @@ export class KardexEntryResponseDto {
   investmentId: string;
   entryDate: string;
   detail: string;
+  liquidationDetail: string;
+  liquidationTitle: string;
   movementTypeId: string;
   investorUserId: string | null;
   avgWeight: number;
@@ -17,6 +19,8 @@ export class KardexEntryResponseDto {
   initialWeightPerHead: number;
   distributionCommission: number;
   feedCost: number;
+  propertyCommission: number;
+  propertyFeedCost: number;
   transportDescription: string;
   otherExpensesDescription: string;
   otherExpenses2Description: string;

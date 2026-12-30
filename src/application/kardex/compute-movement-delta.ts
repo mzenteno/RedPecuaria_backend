@@ -53,16 +53,25 @@ export function computeMovementDelta(fields: {
   total: number;
 }): InvestmentBalanceDelta {
   if (fields.movementType.isIngreso()) {
+    // En modo "dinero" el Ingreso pide kilos desde 2026-12-04 (la compra de
+    // capital se carga igual que la compra por kilo), pero NO suman al saldo
+    // de kilos — mismo criterio que la Venta de capital, que tampoco los
+    // resta. El saldo de ese modo es el de dinero (`total`).
     return {
       quantity: fields.entryQuantity,
-      kilos: fields.entryKilos - fields.shrinkageKilos,
+      kilos: fields.investmentType.isDinero()
+        ? 0
+        : fields.entryKilos - fields.shrinkageKilos,
       total: fields.total,
     };
   }
   if (fields.movementType.isBaja()) {
     return {
       quantity: -fields.exitQuantity,
-      kilos: fields.investmentType.isDinero() ? 0 : -fields.avgWeight,
+      // No resta kilos en ningún modo (2026-12-28): en "kilo" el peso se
+      // reparte entre las cabezas que quedan — la baja solo cambia el peso
+      // promedio (saldo de kilos / saldo de cabezas).
+      kilos: 0,
       total: fields.investmentType.isDinero() ? -fields.avgWeight : 0,
     };
   }
@@ -73,7 +82,9 @@ export function computeMovementDelta(fields: {
   // kilos en negativo. El saldo de dinero sigue igual que antes.
   return {
     quantity: -fields.exitQuantity,
-    kilos: fields.investmentType.isDinero() ? 0 : -(fields.exitKilos - fields.shrinkageKilos),
+    kilos: fields.investmentType.isDinero()
+      ? 0
+      : -(fields.exitKilos - fields.shrinkageKilos),
     total: fields.investmentType.isDinero() ? -fields.total : fields.total,
   };
 }

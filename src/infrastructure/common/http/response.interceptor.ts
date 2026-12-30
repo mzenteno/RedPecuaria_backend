@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Injectable,
   NestInterceptor,
+  StreamableFile,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { Observable } from 'rxjs';
@@ -61,6 +62,11 @@ export class ResponseInterceptor<T> implements NestInterceptor<
       map((result) => {
         if (response.statusCode === Number(HttpStatus.NO_CONTENT)) {
           return undefined;
+        }
+        // Un archivo (ej. los PDF del kardex para la app móvil) se manda tal
+        // cual, sin el envoltorio JSON.
+        if (result instanceof StreamableFile) {
+          return result as unknown as SuccessResponse<T>;
         }
 
         const base = {

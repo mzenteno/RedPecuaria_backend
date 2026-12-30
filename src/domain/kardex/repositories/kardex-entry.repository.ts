@@ -57,6 +57,23 @@ export interface KardexEntryWithRunningBalance {
    * decidir si una Baja cuenta o no. */
   debe: number;
   haber: number;
+  /** Solo presentación (2026-12-28), Venta en modo "kilo": kilos que el
+   * Kardex muestra en "Salida" = cantidad vendida × peso promedio del saldo
+   * justo antes de la venta (saldo de kilos / saldo de cabezas). El peso
+   * real vendido sigue en la entidad (lo usa la liquidación). `null` = mostrar
+   * el peso neto de siempre. */
+  kardexExitKilos: number | null;
+  /** Solo presentación (2026-12-28), Venta en modo "kilo": la venta no cambia
+   * el peso promedio — el Kardex muestra en "Peso prom." el promedio del
+   * saldo justo antes de la venta (el mismo de `kardexExitKilos`), no el
+   * promedio real de lo vendido (que sigue en la entidad y en la
+   * liquidación). `null` = mostrar `avgWeight`. */
+  kardexAvgWeight: number | null;
+  /** Solo presentación (2026-12-28), Venta en modo "dinero": Bs. que el
+   * Kardex muestra en "Salida" = cantidad vendida × monto promedio del saldo
+   * justo antes de la venta. El Haber sigue siendo `total`. `null` = mostrar
+   * el Haber (como siempre). */
+  kardexExitTotal: number | null;
 }
 
 /** El listado paginado de siempre (`PaginatedResult`) más los totales de
@@ -69,6 +86,14 @@ export interface KardexEntryWithRunningBalance {
 export interface KardexEntriesPage extends PaginatedResult<KardexEntryWithRunningBalance> {
   totalDebe: number;
   totalHaber: number;
+  /** Modo "kilo": saldo de kilos al final del historial completo con el
+   * criterio de presentación de `kardexExitKilos` (2026-12-28) — el "Saldo
+   * actual" del encabezado del Kardex. `null` en modo "dinero". */
+  displayBalanceKilos: number | null;
+  /** Modo "dinero": saldo en Bs. al final del historial con el criterio de
+   * `kardexExitTotal` (2026-12-28) — "Saldo actual" del encabezado. `null`
+   * en modo "kilo". */
+  displayBalanceTotal: number | null;
 }
 
 export interface KardexEntryRepository {

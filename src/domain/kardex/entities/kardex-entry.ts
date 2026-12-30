@@ -7,7 +7,16 @@ export interface KardexEntryPersistence {
    * Postgres se interprete como medianoche UTC y se muestre un día antes
    * en husos horarios negativos. */
   entryDate: string;
+  /** Texto de la fila en la tabla del Kardex. */
   detail: string;
+  /** Texto de la liquidación de compra/venta (título y columna "Detalle")
+   * — 2026-12-08, separado del detalle del Kardex. Solo Ingreso y Venta;
+   * en Baja va vacío. */
+  liquidationDetail: string;
+  /** Título de la liquidación de compra/venta (2026-12-28) — el PDF lo
+   * antepone con "LIQUIDACIÓN DE". Separado del detalle (columna "Detalle"
+   * de la tabla). Solo Ingreso y Venta; en Baja va vacío. */
+  liquidationTitle: string;
   /** FK a `kardex_movement_types` (catálogo cerrado, ver
    * `domain/kardex/entities/movement-type.ts`) — nunca un string literal
    * acá, mismo criterio que `User.userTypeId`. */
@@ -58,6 +67,12 @@ export interface KardexEntryPersistence {
   initialWeightPerHead: number;
   distributionCommission: number;
   feedCost: number;
+  /** Comisión y alimento de la PROPIEDAD en la distribución de la
+   * liquidación de venta (2026-12-29) — solo para la fila "Propiedad" del
+   * PDF (opcional al generarlo); no cambian `total`, el saldo ni ningún
+   * otro cálculo. Solo Venta; 0 en los demás. */
+  propertyCommission: number;
+  propertyFeedCost: number;
   /** Texto libre de las líneas "Transporte"/"Otros gastos" en la liquidación
    * de compra/venta (2026-11-10). Vacío = el PDF usa el texto fijo. */
   transportDescription: string;
@@ -79,7 +94,16 @@ export interface KardexEntryPersistence {
 
 export interface KardexEntryFields {
   entryDate: string;
+  /** Texto de la fila en la tabla del Kardex. */
   detail: string;
+  /** Texto de la liquidación de compra/venta (título y columna "Detalle")
+   * — 2026-12-08, separado del detalle del Kardex. Solo Ingreso y Venta;
+   * en Baja va vacío. */
+  liquidationDetail: string;
+  /** Título de la liquidación de compra/venta (2026-12-28) — el PDF lo
+   * antepone con "LIQUIDACIÓN DE". Separado del detalle (columna "Detalle"
+   * de la tabla). Solo Ingreso y Venta; en Baja va vacío. */
+  liquidationTitle: string;
   movementTypeId: string;
   investorUserId: string | null;
   avgWeight: number;
@@ -94,6 +118,12 @@ export interface KardexEntryFields {
   initialWeightPerHead: number;
   distributionCommission: number;
   feedCost: number;
+  /** Comisión y alimento de la PROPIEDAD en la distribución de la
+   * liquidación de venta (2026-12-29) — solo para la fila "Propiedad" del
+   * PDF (opcional al generarlo); no cambian `total`, el saldo ni ningún
+   * otro cálculo. Solo Venta; 0 en los demás. */
+  propertyCommission: number;
+  propertyFeedCost: number;
   transportDescription: string;
   otherExpensesDescription: string;
   otherExpenses2Description: string;
@@ -145,6 +175,8 @@ export class KardexEntry {
       {
         entryDate: props.entryDate,
         detail: props.detail,
+        liquidationDetail: props.liquidationDetail,
+        liquidationTitle: props.liquidationTitle,
         movementTypeId: props.movementTypeId,
         investorUserId: props.investorUserId,
         avgWeight: props.avgWeight,
@@ -159,6 +191,8 @@ export class KardexEntry {
         initialWeightPerHead: props.initialWeightPerHead,
         distributionCommission: props.distributionCommission,
         feedCost: props.feedCost,
+        propertyCommission: props.propertyCommission,
+        propertyFeedCost: props.propertyFeedCost,
         transportDescription: props.transportDescription,
         otherExpensesDescription: props.otherExpensesDescription,
         otherExpenses2Description: props.otherExpenses2Description,

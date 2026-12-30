@@ -17,6 +17,10 @@ import { KardexEntryController } from './http/kardex-entry.controller';
 import { MovementTypeController } from './http/movement-type.controller';
 import { InvestmentModule } from '@infrastructure/investment/investment.module';
 import { PropertyModule } from '@infrastructure/property/property.module';
+import { UserModule } from '@infrastructure/user/user.module';
+import { CompanyModule } from '@infrastructure/company/company.module';
+import { GetInvestmentByIdUseCase } from '@application/investment/use-cases/get-investment-by-id.use-case';
+import { KardexPdfService } from './pdf/kardex-pdf.service';
 
 /** Kardex — ficha de movimientos de una `Investment`, ver docs/investment. */
 @Module({
@@ -24,6 +28,8 @@ import { PropertyModule } from '@infrastructure/property/property.module';
     TypeOrmModule.forFeature([KardexEntryEntity, KardexMovementTypeEntity]),
     InvestmentModule,
     PropertyModule,
+    UserModule,
+    CompanyModule,
   ],
   controllers: [KardexEntryController, MovementTypeController],
   providers: [
@@ -42,6 +48,9 @@ import { PropertyModule } from '@infrastructure/property/property.module';
     GetKardexEntryByIdUseCase,
     ListMovementTypesUseCase,
     SetKardexInvestorFinishedUseCase,
+    // PDF para la app móvil (2026-11-30).
+    GetInvestmentByIdUseCase,
+    KardexPdfService,
   ],
 })
 export class KardexModule {}

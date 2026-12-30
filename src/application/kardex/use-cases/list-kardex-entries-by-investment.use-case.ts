@@ -124,8 +124,14 @@ export class ListKardexEntriesByInvestmentUseCase {
     return {
       ...page,
       investorBalanceQuantity: investmentInvestor.balanceQuantity,
-      investorBalanceKilos: investmentInvestor.balanceKilos,
-      investorTotal: investmentInvestor.total,
+      // Modo "kilo": el saldo de kilos que muestra el Kardex (ventas a peso
+      // promedio, ver `KardexEntriesPage.displayBalanceKilos`), no el
+      // guardado.
+      investorBalanceKilos:
+        page.displayBalanceKilos ?? investmentInvestor.balanceKilos,
+      // Modo "dinero": el saldo en Bs. que muestra el Kardex (ventas a monto
+      // promedio, ver `KardexEntriesPage.displayBalanceTotal`).
+      investorTotal: page.displayBalanceTotal ?? investmentInvestor.total,
       investorIsFinished: investmentInvestor.isFinished,
     };
   }

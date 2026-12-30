@@ -21,6 +21,17 @@ export class CreateKardexEntryRequestDto {
   @MinLength(1)
   detail: string;
 
+  /** Detalle de la liquidación de compra/venta (2026-12-08) — vacío en
+   * Baja (no tiene liquidación). */
+  @IsString()
+  @MaxLength(255)
+  liquidationDetail: string;
+
+  /** Título de la liquidación de compra/venta (2026-12-28) — vacío en Baja. */
+  @IsString()
+  @MaxLength(255)
+  liquidationTitle: string;
+
   /** FK a `kardex_movement_types` — la existencia se valida en el caso de
    * uso (`MovementTypeRepository.findById`), no acá con un `@IsIn`, mismo
    * criterio que `userTypeId` en `RegisterUserRequestDto`. */
@@ -93,6 +104,16 @@ export class CreateKardexEntryRequestDto {
   @IsNumber()
   @Min(0)
   feedCost: number;
+
+  /** Comisión y alimento de la propiedad (distribución de la venta,
+   * 2026-12-29) — 0 si no es Venta. */
+  @IsNumber()
+  @Min(0)
+  propertyCommission: number;
+
+  @IsNumber()
+  @Min(0)
+  propertyFeedCost: number;
 
   /** Texto de las líneas de Transporte/Otros gastos en la liquidación —
    * puede venir vacío (el PDF usa el texto fijo). */

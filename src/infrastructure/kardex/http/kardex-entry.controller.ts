@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
 import { CreateKardexEntryUseCase } from '@application/kardex/use-cases/create-kardex-entry.use-case';
 import { UpdateKardexEntryUseCase } from '@application/kardex/use-cases/update-kardex-entry.use-case';
@@ -24,6 +25,8 @@ import { KardexEntryResponseDto } from './dto/kardex-entry.response.dto';
 import { KardexEntryListItemResponseDto } from './dto/kardex-entry-list-item.response.dto';
 import { KardexEntryMapper } from './kardex-entry.mapper';
 import { PaginatedResponseDto } from '@infrastructure/common/http/paginated-response.dto';
+import { KardexPdfQueryDto } from './dto/kardex-pdf.query.dto';
+import { KardexPdfService, type GeneratedPdf } from '../pdf/kardex-pdf.service';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
@@ -40,6 +43,7 @@ export class KardexEntryController {
     private readonly listKardexEntriesByInvestmentUseCase: ListKardexEntriesByInvestmentUseCase,
     private readonly getKardexEntryByIdUseCase: GetKardexEntryByIdUseCase,
     private readonly setKardexInvestorFinishedUseCase: SetKardexInvestorFinishedUseCase,
+    private readonly kardexPdfService: KardexPdfService,
   ) {}
 
   @Post()
@@ -74,10 +78,12 @@ export class KardexEntryController {
     @Param('id') id: string,
     @Body() dto: UpdateKardexEntryRequestDto,
     @CurrentUser('companyId') companyId: string,
+    @CurrentUser('isInvestor') isInvestor: boolean,
   ): Promise<KardexEntryResponseDto> {
     const entry = await this.updateKardexEntryUseCase.execute({
       entryId: id,
       companyId,
+      viewerIsInvestor: isInvestor,
       ...dto,
     });
     return KardexEntryMapper.toResponse(entry);
@@ -88,10 +94,12 @@ export class KardexEntryController {
   async deactivate(
     @Param('id') id: string,
     @CurrentUser('companyId') companyId: string,
+    @CurrentUser('isInvestor') isInvestor: boolean,
   ): Promise<void> {
     await this.deactivateKardexEntryUseCase.execute({
       entryId: id,
       companyId,
+      viewerIsInvestor: isInvestor,
     });
   }
 
@@ -154,6 +162,52 @@ export class KardexEntryController {
   }
 
   /**
+   * PDF del Kardex de un inversionista (para la app móvil; el web lo arma en
+   * el navegador). Mismas reglas de acceso que `GET /kardex-entries`.
+   * Declarada ANTES de `@Get(':id')`: si no, `:id` capturaría "pdf".
+   */
+  @Get('pdf')
+  async kardexPdf(
+    @Query() query: KardexPdfQueryDto,
+    @CurrentUser('companyId') companyId: string,
+    @CurrentUser('isInvestor') isInvestor: boolean,
+    @CurrentUser('sub') userId: string,
+  ): Promise<StreamableFile> {
+    const pdf = await this.kardexPdfService.kardexPdf({
+      investmentId: query.investmentId,
+      investorUserId: query.investorUserId,
+      companyId,
+      viewerIsInvestor: isInvestor,
+      viewerUserId: userId,
+    });
+    return toPdfFile(pdf);
+  }
+
+  /** Liquidación de compra (Ingreso) o de venta (Venta) de un movimiento, en
+   * PDF (para la app móvil). Mismas reglas de acceso que `GET :id`. */
+  @Get(':id/liquidation-pdf')
+  async liquidationPdf(
+    @Param('id') id: string,
+    @CurrentUser('companyId') companyId: string,
+    @CurrentUser('isInvestor') isInvestor: boolean,
+    @CurrentUser('sub') userId: string,
+    // `?showPropertyData=true` (2026-12-29): la liquidación de venta muestra
+    // comisión, alimento y total de la propiedad en la distribución.
+    @Query('showPropertyData') showPropertyData?: string,
+  ): Promise<StreamableFile> {
+    const pdf = await this.kardexPdfService.liquidationPdf({
+      // Un Inversionista nunca recibe los datos de la propiedad; solo un
+      // administrador puede pedirlos.
+      showPropertyData: !isInvestor && showPropertyData === 'true',
+      entryId: id,
+      companyId,
+      viewerIsInvestor: isInvestor,
+      viewerUserId: userId,
+    });
+    return toPdfFile(pdf);
+  }
+
+  /**
    * Detalle completo de un movimiento (con `total`) — a propósito una ruta
    * aparte de `list()`: el listado es liviano (solo lo que se muestra en la
    * tabla, ver `KardexEntryListItemResponseDto`), el diálogo de edición del
@@ -178,4 +232,11 @@ export class KardexEntryController {
     });
     return KardexEntryMapper.toResponse(entry);
   }
+}
+
+function toPdfFile(pdf: GeneratedPdf): StreamableFile {
+  return new StreamableFile(pdf.buffer, {
+    type: 'application/pdf',
+    disposition: `attachment; filename="${encodeURIComponent(pdf.fileName)}"`,
+  });
 }

@@ -38,10 +38,14 @@ import { InvestmentInvestorNotFoundException } from '@domain/investment/exceptio
 import { assertInvestmentOwnership } from '../assert-investment-ownership';
 import { assertKardexInvestor } from '../assert-kardex-investor';
 import { computeMovementDelta, negateDelta } from '../compute-movement-delta';
+import { InvestorCannotModifyKardexEntryException } from '@domain/kardex/exceptions/investor-cannot-modify-kardex-entry.exception';
 
 export interface UpdateKardexEntryInput extends KardexEntryFields {
   entryId: string;
   companyId: string;
+  /** Quien hace el pedido es Inversionista — no puede editar ni eliminar
+   * movimientos (2026-12-29). */
+  viewerIsInvestor: boolean;
 }
 
 @Injectable()
@@ -62,6 +66,9 @@ export class UpdateKardexEntryUseCase {
   ) {}
 
   async execute(input: UpdateKardexEntryInput): Promise<KardexEntry> {
+    if (input.viewerIsInvestor) {
+      throw new InvestorCannotModifyKardexEntryException();
+    }
     const entry = await this.kardexEntryRepository.findById(input.entryId);
     if (!entry) {
       throw new KardexEntryNotFoundException(input.entryId);
@@ -112,6 +119,8 @@ export class UpdateKardexEntryUseCase {
     const newFields: KardexEntryFields = {
       entryDate: input.entryDate,
       detail: input.detail,
+      liquidationDetail: input.liquidationDetail,
+      liquidationTitle: input.liquidationTitle,
       movementTypeId: input.movementTypeId,
       investorUserId: input.investorUserId,
       avgWeight: input.avgWeight,
@@ -126,6 +135,8 @@ export class UpdateKardexEntryUseCase {
       initialWeightPerHead: input.initialWeightPerHead,
       distributionCommission: input.distributionCommission,
       feedCost: input.feedCost,
+      propertyCommission: input.propertyCommission,
+      propertyFeedCost: input.propertyFeedCost,
       transportDescription: input.transportDescription,
       otherExpensesDescription: input.otherExpensesDescription,
       otherExpenses2Description: input.otherExpenses2Description,

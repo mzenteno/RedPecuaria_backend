@@ -45,4 +45,7 @@ export class KardexEntryListItemResponseDto {
   runningBalanceTotal: number;
   debe: number;
   haber: number;
+  /** Venta en modo "dinero" (2026-12-28, solo presentación): "Salida Bs." =
+   * cantidad × monto promedio previo. `null` = mostrar el Haber. */
+  exitTotal: number | null;
 }

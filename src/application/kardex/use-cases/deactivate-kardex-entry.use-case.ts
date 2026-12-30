@@ -30,10 +30,14 @@ import {
 import { InvestmentInvestorNotFoundException } from '@domain/investment/exceptions/investment-investor-not-found.exception';
 import { assertInvestmentOwnership } from '../assert-investment-ownership';
 import { computeMovementDelta, negateDelta } from '../compute-movement-delta';
+import { InvestorCannotModifyKardexEntryException } from '@domain/kardex/exceptions/investor-cannot-modify-kardex-entry.exception';
 
 export interface DeactivateKardexEntryInput {
   entryId: string;
   companyId: string;
+  /** Quien hace el pedido es Inversionista — no puede editar ni eliminar
+   * movimientos (2026-12-29). */
+  viewerIsInvestor: boolean;
 }
 
 /** Al desactivar un movimiento hay que revertir su efecto sobre el saldo
@@ -57,6 +61,9 @@ export class DeactivateKardexEntryUseCase {
   ) {}
 
   async execute(input: DeactivateKardexEntryInput): Promise<void> {
+    if (input.viewerIsInvestor) {
+      throw new InvestorCannotModifyKardexEntryException();
+    }
     const entry = await this.kardexEntryRepository.findById(input.entryId);
     if (!entry) {
       throw new KardexEntryNotFoundException(input.entryId);
