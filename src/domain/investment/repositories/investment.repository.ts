@@ -29,7 +29,8 @@ export interface FindInvestmentsByInvestorParams extends PaginationParams {
 }
 
 export interface FindInvestmentsByGestionParams extends PaginationParams {
-  gestion: number;
+  /** Opcional (2026-12-02): sin periodo, todas las de la empresa. */
+  gestion?: number;
   companyId: string;
   propertyId?: string;
   investorUserId?: string;

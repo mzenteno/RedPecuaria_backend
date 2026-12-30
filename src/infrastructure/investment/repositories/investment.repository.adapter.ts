@@ -104,9 +104,14 @@ export class InvestmentRepositoryAdapter implements InvestmentRepository {
         'property.id = investment.property_id AND property.company_id = :companyId',
         { companyId: params.companyId },
       )
-      .where('investment.gestion = :gestion', { gestion: params.gestion })
-      .andWhere('investment.is_deleted = false');
+      .where('investment.is_deleted = false');
 
+    // Sin periodo (2026-12-02): todas las inversiones de la empresa.
+    if (params.gestion !== undefined) {
+      query.andWhere('investment.gestion = :gestion', {
+        gestion: params.gestion,
+      });
+    }
     if (params.propertyId) {
       query.andWhere('investment.property_id = :propertyId', {
         propertyId: params.propertyId,

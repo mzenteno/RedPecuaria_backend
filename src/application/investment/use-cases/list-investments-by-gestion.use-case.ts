@@ -20,7 +20,8 @@ import { resolveInvestmentTypeNames } from '../resolve-investment-type-names';
 import { resolveInvestors } from '../resolve-investors';
 
 export interface ListInvestmentsByGestionInput extends PaginationParams {
-  gestion: number;
+  /** Opcional: sin periodo, todas las inversiones de la empresa. */
+  gestion?: number;
   companyId: string;
   propertyId?: string;
   investorUserId?: string;

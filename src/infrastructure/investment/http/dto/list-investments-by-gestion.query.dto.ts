@@ -15,10 +15,13 @@ import {
 } from './investment-status.query';
 
 export class ListInvestmentsByGestionQueryDto {
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1900)
-  gestion: number;
+  // Opcional desde 2026-12-02: sin periodo lista TODAS las inversiones de la
+  // empresa (la pantalla de Inversiones entra solo con el filtro Estado).
+  gestion?: number;
 
   @IsOptional()
   @IsString()
