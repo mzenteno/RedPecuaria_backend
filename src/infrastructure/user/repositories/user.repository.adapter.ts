@@ -36,6 +36,18 @@ export class UserRepositoryAdapter implements UserRepository {
     return row ? this.toDomain(row) : null;
   }
 
+  async findActiveByEmail(
+    email: string,
+    ctx?: TransactionContext,
+  ): Promise<User[]> {
+    const rows = await this.repository(ctx)
+      .createQueryBuilder('user')
+      .where('LOWER(user.email) = LOWER(:email)', { email })
+      .andWhere('user.isDeleted = false')
+      .getMany();
+    return rows.map((row) => this.toDomain(row));
+  }
+
   async findAllPaginated(
     params: ListUsersParams,
     ctx?: TransactionContext,

@@ -47,6 +47,9 @@ export interface UserRepository {
     username: string,
     ctx?: TransactionContext,
   ): Promise<User | null>;
+  /** Usuarios activos con ese email, sin distinguir mayúsculas (el email no
+   * es único: puede haber varios). Para "Recuperar contraseña" (2026-12-29). */
+  findActiveByEmail(email: string, ctx?: TransactionContext): Promise<User[]>;
   findAllPaginated(
     params: ListUsersParams,
     ctx?: TransactionContext,

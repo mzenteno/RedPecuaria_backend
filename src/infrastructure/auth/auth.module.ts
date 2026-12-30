@@ -5,6 +5,7 @@ import { ROLE_MENU_PERMISSION_REPOSITORY } from '@domain/auth/repositories/role-
 import { USER_COMPANY_REPOSITORY } from '@domain/auth/repositories/user-company.repository';
 import { MENU_REPOSITORY } from '@domain/auth/repositories/menu.repository';
 import { REFRESH_TOKEN_REPOSITORY } from '@domain/auth/repositories/refresh-token.repository';
+import { PASSWORD_RESET_TOKEN_REPOSITORY } from '@domain/auth/repositories/password-reset-token.repository';
 import { CompanyModule } from '@infrastructure/company/company.module';
 import { UserModule } from '@infrastructure/user/user.module';
 import { RoleEntity } from './entities/role.entity';
@@ -17,6 +18,8 @@ import { MenuEntity } from './entities/menu.entity';
 import { MenuRepositoryAdapter } from './repositories/menu.repository.adapter';
 import { RefreshTokenEntity } from './entities/refresh-token.entity';
 import { RefreshTokenRepositoryAdapter } from './repositories/refresh-token.repository.adapter';
+import { PasswordResetTokenEntity } from './entities/password-reset-token.entity';
+import { PasswordResetTokenRepositoryAdapter } from './repositories/password-reset-token.repository.adapter';
 import { AuthSessionsController } from './http/auth-sessions.controller';
 import { MeController } from './http/me.controller';
 import { RoleController } from './http/role.controller';
@@ -40,6 +43,8 @@ import { ListUserCompaniesByUserUseCase } from '@application/auth/use-cases/list
 import { GetAuthorizedMenuUseCase } from '@application/auth/use-cases/get-authorized-menu.use-case';
 import { SwitchCompanyUseCase } from '@application/auth/use-cases/switch-company.use-case';
 import { GetUserRoleInCompanyUseCase } from '@application/auth/use-cases/get-user-role-in-company.use-case';
+import { RequestPasswordResetUseCase } from '@application/auth/use-cases/request-password-reset.use-case';
+import { ResetPasswordUseCase } from '@application/auth/use-cases/reset-password.use-case';
 
 /**
  * Autenticación y autorización: roles por empresa, sus permisos por menú, la
@@ -60,6 +65,7 @@ import { GetUserRoleInCompanyUseCase } from '@application/auth/use-cases/get-use
       UserCompanyEntity,
       MenuEntity,
       RefreshTokenEntity,
+      PasswordResetTokenEntity,
     ]),
   ],
   controllers: [
@@ -85,6 +91,10 @@ import { GetUserRoleInCompanyUseCase } from '@application/auth/use-cases/get-use
       provide: REFRESH_TOKEN_REPOSITORY,
       useClass: RefreshTokenRepositoryAdapter,
     },
+    {
+      provide: PASSWORD_RESET_TOKEN_REPOSITORY,
+      useClass: PasswordResetTokenRepositoryAdapter,
+    },
     CreateRoleUseCase,
     UpdateRoleUseCase,
     DeactivateRoleUseCase,
@@ -102,6 +112,8 @@ import { GetUserRoleInCompanyUseCase } from '@application/auth/use-cases/get-use
     LogoutUseCase,
     SwitchCompanyUseCase,
     GetUserRoleInCompanyUseCase,
+    RequestPasswordResetUseCase,
+    ResetPasswordUseCase,
   ],
   exports: [
     ROLE_REPOSITORY,

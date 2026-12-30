@@ -6,11 +6,13 @@ import { TRANSACTION_MANAGER } from '@domain/core/ports/transaction-manager.port
 import { PASSWORD_HASHER } from '@domain/core/ports/password-hasher.port';
 import { HASH_SERVICE } from '@domain/core/ports/hash.port';
 import { TOKEN_GENERATOR } from '@domain/core/ports/token-generator.port';
+import { MAIL_SENDER } from '@domain/core/ports/mail-sender.port';
 import { TransactionManagerAdapter } from './persistence/transaction-manager.adapter';
 import { PasswordHasherAdapter } from './security/password-hasher.adapter';
 import { HashServiceAdapter } from './security/hash-service.adapter';
 import { JwtTokenGeneratorAdapter } from './security/jwt-token-generator.adapter';
 import { JwtAuthGuard } from './security/jwt-auth.guard';
+import { SmtpMailSenderAdapter } from './mail/smtp-mail-sender.adapter';
 import { GlobalExceptionFilter } from '@infrastructure/common/http/global-exception.filter';
 import { ResponseInterceptor } from '@infrastructure/common/http/response.interceptor';
 
@@ -47,6 +49,7 @@ import { ResponseInterceptor } from '@infrastructure/common/http/response.interc
     { provide: PASSWORD_HASHER, useClass: PasswordHasherAdapter },
     { provide: HASH_SERVICE, useClass: HashServiceAdapter },
     { provide: TOKEN_GENERATOR, useClass: JwtTokenGeneratorAdapter },
+    { provide: MAIL_SENDER, useClass: SmtpMailSenderAdapter },
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
@@ -56,6 +59,7 @@ import { ResponseInterceptor } from '@infrastructure/common/http/response.interc
     PASSWORD_HASHER,
     HASH_SERVICE,
     TOKEN_GENERATOR,
+    MAIL_SENDER,
   ],
 })
 export class CoreModule {}
